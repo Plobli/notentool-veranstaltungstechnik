@@ -35,18 +35,27 @@
     function esc(v) {
       return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    // Initialen eines Prüfers, z. B. "Sven Lorenz" -> "SL", "Christopher" -> "CH".
-    function kuerzel(name) {
+    // Kurzname eines Prüfers für die eingeblendeten fremden Werte: Vorname,
+    // bei gleichem Vornamen mehrerer Prüfer mit Nachnamen-Initial ("Sven L.").
+    const alleFremdNamen = new Set();
+    if (fremdWerte) {
+      for (const proTg of fremdWerte.values())
+        for (const proFeld of Object.values(proTg))
+          for (const liste of Object.values(proFeld))
+            for (const e of liste) alleFremdNamen.add(e.prueferName);
+    }
+    function kurzname(name) {
       const teile = String(name).trim().split(/\s+/).filter(Boolean);
-      if (teile.length >= 2) return (teile[0][0] + teile[teile.length - 1][0]).toUpperCase();
-      return String(name).slice(0, 2).toUpperCase();
+      const vorname = teile[0] || String(name);
+      const gleicherVorname = [...alleFremdNamen].some((n) => n !== name && n.trim().split(/\s+/)[0] === vorname);
+      return gleicherVorname && teile.length > 1 ? `${vorname} ${teile[teile.length - 1][0]}.` : vorname;
     }
     function fremdZelle(prueflingId, tgKey, feld) {
       if (!fremdWerte) return '';
       const proPruefling = fremdWerte.get(prueflingId);
       if (!proPruefling || !proPruefling[tgKey] || !proPruefling[tgKey][feld]) return '';
       const eintraege = proPruefling[tgKey][feld]
-        .map(e => `<span class="fremd-wert" title="Bewertung von ${esc(e.prueferName)} – nur zur Ansicht"><span class="fremd-kuerzel">${esc(kuerzel(e.prueferName))}</span>${esc(e.punkte)}</span>`)
+        .map(e => `<span class="fremd-wert" title="Bewertung von ${esc(e.prueferName)} – nur zur Ansicht"><span class="fremd-kuerzel">${esc(kurzname(e.prueferName))}</span>${esc(e.punkte)}</span>`)
         .join(' ');
       return `<div class="fremd-werte">${eintraege}</div>`;
     }
@@ -56,7 +65,7 @@
     am Ende werden die Bewertungen unter
     <a href="/pruefung/<%= termin.slug %>/schriftlich/final">Finalisierung</a> zusammengeführt.
     <% if (termin.einsicht_fremd) { %>
-      <br>Die Bewertungen der anderen Prüfer sind klein und grau mit ihren Initialen eingeblendet (z.&nbsp;B. „SL&nbsp;15“) – nur zur Ansicht.
+      <br>Die Bewertungen der anderen Prüfer sind klein und grau mit Vornamen eingeblendet (z.&nbsp;B. „Sven&nbsp;15“) – nur zur Ansicht.
     <% } %>
   </p>
   <p class="hinweis erklaerung">
