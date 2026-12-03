@@ -433,6 +433,9 @@ table.fg-gesamt-tabelle .fg-status { white-space: normal; text-align: right; }
 .termin-karte-anzahl { margin-left: auto; font-size: 0.8125rem; color: var(--g-1000); font-variant-numeric: tabular-nums; }
 .termin-karte-leer { margin: var(--space-3) 0 0; font-size: 0.875rem; color: var(--g-1000); }
 
+.termin-fortschritt-label { display: block; margin-top: var(--space-4); font-size: 0.6875rem; color: var(--g-1000);
+  text-transform: uppercase; letter-spacing: 0.03em; font-weight: 500; }
+.termin-fortschritt-label + .termin-fortschritt { margin-top: var(--space-1); }
 .termin-fortschritt { position: relative; display: flex; align-items: center; gap: var(--space-3);
   margin: var(--space-4) 0 var(--space-3); }
 .termin-fortschritt-leiste { flex: 1; height: 6px; border-radius: 999px; overflow: hidden;
@@ -707,3 +710,5 @@ footer #autosave-status:empty { display: none; }
 .einzel-akkordeon[open] > summary { margin-bottom: var(--space-3); }
 .einzel-tabelle tr.einzel-erste td { border-top: 2px solid var(--g-600); }
 .einzel-tabelle td[rowspan] { vertical-align: top; }
+.h2-zusatz { font-size: 0.8rem; font-weight: 500; color: var(--g-1000); margin-left: 0.4rem; }
+.ergebnis-unterzeile { margin: 0.25rem 0 0; }

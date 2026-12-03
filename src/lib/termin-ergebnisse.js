@@ -313,7 +313,11 @@ function ladeTerminErgebnisse(db, terminId) {
 //   bestanden/nichtBestanden/offen: Status-Aggregat (offen = schriftlich noch
 //                    nicht finalisiert)
 //   prozent:         Gesamtfortschritt 0–100 (Anteil finalisierter Bögen)
-function ladeTerminFortschritt(db, terminId) {
+// Fortschritt eines Termins. `prueferId` (optional): persönlicher Stand der
+// schriftlichen Einzelkorrektur dieses Prüfers – Anteil der zu bewertenden
+// Bereiche (ohne aus dem Vortermin übernommene), die er in seinem eigenen
+// Bogen eingetragen hat. Finalisierte Prüflinge zählen als erledigt.
+function ladeTerminFortschritt(db, terminId, prueferId = null) {
   const pruefliche = db
     .prepare('SELECT id, schriftlich_finalisiert FROM pruefling WHERE pruefungstermin_id = ?')
     .all(terminId);
@@ -334,7 +338,27 @@ function ladeTerminFortschritt(db, terminId) {
     if (z && z.bereiche.fachgespraech !== null) fachgespraech += 1;
     if (z && z.mep) mepCount += 1;
   }
-  const prozent = anzahl ? Math.round((schriftlichFinal / anzahl) * 100) : 0;
+  let zuBewerten = 0;
+  let eigeneBewertet = 0;
+  if (prueferId !== null) {
+    const eigeneBereiche = db.prepare(
+      `SELECT DISTINCT teilgebiet FROM schriftlich_punkt
+        WHERE pruefling_id = ? AND pruefer_id = ? AND punkte IS NOT NULL`
+    );
+    for (const p of pruefliche) {
+      const z = ergById.get(p.id);
+      const uebernommen = z && z.wiederholer ? z.wiederholer.uebernommeneBereiche : [];
+      const offeneKeys = TEILGEBIETE.map((t) => t.key).filter((k) => !uebernommen.includes(k));
+      zuBewerten += offeneKeys.length;
+      if (p.schriftlich_finalisiert) {
+        eigeneBewertet += offeneKeys.length;
+      } else {
+        const hat = new Set(eigeneBereiche.all(p.id, prueferId).map((r) => r.teilgebiet));
+        eigeneBewertet += offeneKeys.filter((k) => hat.has(k)).length;
+      }
+    }
+  }
+  const prozent = zuBewerten ? Math.round((eigeneBewertet / zuBewerten) * 100) : 0;
 
   return {
     anzahl,

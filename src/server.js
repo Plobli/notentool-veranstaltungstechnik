@@ -101,7 +101,7 @@ app.get('/', requireAuth, (req, res) => {
   // schriftliche Auswertung; bei Zwischenprüfungen bleiben die Werte 0).
   const fortschritt = {};
   for (const t of [...aktive, ...vergangene]) {
-    fortschritt[t.id] = ladeTerminFortschritt(db, t.id);
+    fortschritt[t.id] = ladeTerminFortschritt(db, t.id, req.user.id);
   }
 
   res.render('dashboard', {

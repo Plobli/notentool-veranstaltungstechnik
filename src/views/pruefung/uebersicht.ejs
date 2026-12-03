@@ -17,7 +17,11 @@
 </section>
 
 <div class="ergebnis-kopf">
-  <h2>Ergebnisübersicht</h2>
+  <div>
+    <h2>Ergebnisübersicht <span class="h2-zusatz">gemeinsames Ergebnis</span></h2>
+    <p class="hinweis ergebnis-unterzeile">Schriftlich: finaler Bogen aus der Finalisierung – bis dahin „unbewertet“.
+      Die Bewertungen der einzelnen Prüfer stehen unten unter „Einzelbewertungen“.</p>
+  </div>
   <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>/export" target="_blank" rel="noopener">Als PDF exportieren</a>
 </div>
 <%- include('../_ergebnis-tabelle', { zeilen }) %>
