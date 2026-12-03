@@ -1,6 +1,14 @@
 <%
   // Bereichswert anzeigen ("–" für null).
   function zeig(v) { return v === null || v === undefined ? '–' : v; }
+  // Bereichswert; noch nicht bewertete Bereiche ausdrücklich als "unbewertet".
+  function zeigBereich(v) {
+    return v === null || v === undefined ? '<span class="wert-leer">unbewertet</span>' : v;
+  }
+  // Gesamtwert; solange nicht alle Bereiche vorliegen: "ausstehend".
+  function zeigGesamt(v) {
+    return v === null || v === undefined ? '<span class="wert-leer">ausstehend</span>' : v;
+  }
   // Nur kritische Bereiche (gesetzt und < 50) rot markieren.
   function kritKlasse(v) {
     return (v !== null && v !== undefined && v < 50) ? 'zelle-krit' : '';
@@ -41,13 +49,13 @@
           <%= z.pruefling.name %>
           <% if (z.wiederholer) { %><span class="rolle-badge rolle-pruefer" title="Wiederholer – übernommene Teile mit „W“ markiert">W</span><% } %>
         </td>
-        <td class="<%= kritKlasse(z.bereiche.wiso) %>"><%= zeig(z.bereiche.wiso) %><%- uebMark(z, 'wiso') %></td>
-        <td class="<%= kritKlasse(z.bereiche.planung) %>"><%= zeig(z.bereiche.planung) %><%- uebMark(z, 'planung') %></td>
-        <td class="<%= kritKlasse(z.bereiche.durchfuehrung) %>"><%= zeig(z.bereiche.durchfuehrung) %><%- uebMark(z, 'durchfuehrung') %></td>
-        <td class="<%= kritKlasse(z.bereiche.energie) %>"><%= zeig(z.bereiche.energie) %><%- uebMark(z, 'energie') %></td>
-        <td class="<%= kritKlasse(z.bereiche.fachgespraech) %>"><%= zeig(z.bereiche.fachgespraech) %><%- uebMark(z, 'fachgespraech') %></td>
-        <td class="<%= kritKlasse(z.schriftlich.gesamt) %>"><%= zeig(z.schriftlich.gesamt) %></td>
-        <td><%= zeig(z.gesamtAlles) %></td>
+        <td class="<%= kritKlasse(z.bereiche.wiso) %>"><%- zeigBereich(z.bereiche.wiso) %><%- uebMark(z, 'wiso') %></td>
+        <td class="<%= kritKlasse(z.bereiche.planung) %>"><%- zeigBereich(z.bereiche.planung) %><%- uebMark(z, 'planung') %></td>
+        <td class="<%= kritKlasse(z.bereiche.durchfuehrung) %>"><%- zeigBereich(z.bereiche.durchfuehrung) %><%- uebMark(z, 'durchfuehrung') %></td>
+        <td class="<%= kritKlasse(z.bereiche.energie) %>"><%- zeigBereich(z.bereiche.energie) %><%- uebMark(z, 'energie') %></td>
+        <td class="<%= kritKlasse(z.bereiche.fachgespraech) %>"><%- zeigBereich(z.bereiche.fachgespraech) %><%- uebMark(z, 'fachgespraech') %></td>
+        <td class="<%= kritKlasse(z.schriftlich.gesamt) %>"><%- zeigGesamt(z.schriftlich.gesamt) %></td>
+        <td><%- zeigGesamt(z.gesamtAlles) %></td>
         <td>
           <% if (z.mep) { %>
             <span class="<%= z.mep.bestanden ? 'ok' : 'error' %>"

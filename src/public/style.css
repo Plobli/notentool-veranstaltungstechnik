@@ -696,3 +696,14 @@ footer #autosave-status:empty { display: none; }
 .pruefling-umbenennen form { margin-top: var(--space-2); }
 .admin-karte .pruefling-umbenennen + .admin-inline-form { margin-left: 0; }
 .ergebnis-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+
+/* Noch nicht bewertete Werte: gedämpft statt Strich. */
+.wert-leer { font-size: 0.75rem; color: var(--g-900); font-style: italic; }
+
+/* Einzelbewertungen der Prüfer: aufklappbar unter der Ergebnistabelle. */
+.einzel-akkordeon { margin-top: var(--space-5); border: 1px solid var(--g-500); border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4); }
+.einzel-akkordeon > summary { cursor: pointer; font-weight: 600; }
+.einzel-akkordeon[open] > summary { margin-bottom: var(--space-3); }
+.einzel-tabelle tr.einzel-erste td { border-top: 2px solid var(--g-600); }
+.einzel-tabelle td[rowspan] { vertical-align: top; }

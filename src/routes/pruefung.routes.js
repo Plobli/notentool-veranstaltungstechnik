@@ -2,7 +2,7 @@ const express = require('express');
 const { getDb } = require('../db');
 const { requireAuth } = require('../middleware');
 const { ART_LABEL, bereicheFuer, terminBySlug } = require('../lib/pruefung');
-const { ladeTerminErgebnisse } = require('../lib/termin-ergebnisse');
+const { ladeTerminErgebnisse, ladeEinzelbewertungen } = require('../lib/termin-ergebnisse');
 const { TEILGEBIETE } = require('../lib/schriftlich-struktur');
 
 const router = express.Router();
@@ -27,6 +27,7 @@ router.get('/pruefung/:slug', requireAuth, ladeTermin, (req, res) => {
     artLabel: ART_LABEL[termin.art] || termin.art,
     bereiche: bereicheFuer(termin.art),
     zeilen: ladeTerminErgebnisse(db, termin.id),
+    einzel: ladeEinzelbewertungen(db, termin, req.user.id),
     teilgebiete: TEILGEBIETE,
   });
 });

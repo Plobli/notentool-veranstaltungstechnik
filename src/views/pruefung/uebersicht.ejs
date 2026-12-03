@@ -21,3 +21,54 @@
   <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>/export" target="_blank" rel="noopener">Als PDF exportieren</a>
 </div>
 <%- include('../_ergebnis-tabelle', { zeilen }) %>
+
+<%
+  const kurzName = { wiso: 'WISO', planung: 'Planung', durchfuehrung: 'Durchf.', energie: 'Energie' };
+  // Bei Wiederholern aus dem Vortermin übernommene Bereiche (nicht neu zu bewerten).
+  const uebernommenJe = new Map(zeilen.map(z => [z.pruefling.id,
+    z.wiederholer ? z.wiederholer.uebernommeneBereiche : []]));
+%>
+<details class="einzel-akkordeon">
+  <summary>Einzelbewertungen der Prüfer (schriftlich)</summary>
+  <p class="hinweis erklaerung">Bereichspunkte aus den Einzelkorrekturen der Prüfer. Maßgeblich ist der finale Bogen (Tabelle oben).
+    Das Fachgespräch wird gemeinsam bewertet und hat keine Einzelbewertungen.</p>
+  <% if (!einzel.zeilen.length) { %>
+    <p class="hinweis">Noch keine Einzelbewertungen<%= einzel.ausgeblendet ? ' sichtbar' : '' %>.</p>
+  <% } else { %>
+    <table class="ergebnis-tabelle einzel-tabelle">
+      <thead>
+        <tr>
+          <th>Prüfling</th><th>Prüfer</th>
+          <% teilgebiete.forEach(t => { %><th><%= kurzName[t.key] || t.name %></th><% }) %>
+          <th>Gesamt (schr.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% einzel.zeilen.forEach(z => { %>
+          <% z.boegen.forEach((b, i) => { %>
+            <tr class="<%= i === 0 ? 'einzel-erste' : '' %>">
+              <% if (i === 0) { %>
+                <td rowspan="<%= z.boegen.length %>"><%= z.pruefling.name %>
+                  <% if (z.finalisiert) { %><span class="rolle-badge rolle-pruefer" title="Schriftliche Prüfung finalisiert">final</span><% } %>
+                </td>
+              <% } %>
+              <td><%= b.name %><% if (b.eigener) { %> <span class="pruefer-meta">(du)</span><% } %></td>
+              <% teilgebiete.forEach(t => { const v = b.bereiche[t.key]; %>
+                <% const ueb = v === null && (uebernommenJe.get(z.pruefling.id) || []).includes(t.key); %>
+                <td class="<%= v !== null && v < 50 ? 'zelle-krit' : '' %>"><%- v !== null ? v
+                  : ueb ? '<span class="wert-leer" title="aus Vortermin übernommen (Wiederholer)">übernommen</span>'
+                  : '<span class="wert-leer">unbewertet</span>' %></td>
+              <% }) %>
+              <td><%- b.gesamt === null ? '<span class="wert-leer">ausstehend</span>' : b.gesamt %></td>
+            </tr>
+          <% }) %>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+  <% if (einzel.ausgeblendet) { %>
+    <p class="hinweis"><%= einzel.ausgeblendet %> Einzelbewertung<%= einzel.ausgeblendet === 1 ? '' : 'en' %> anderer Prüfer
+      ausgeblendet: Die Einsicht in fremde Bewertungen ist für diese Prüfung ausgeschaltet. Sichtbar werden sie nach der Finalisierung
+      des Prüflings oder wenn die Einsicht in der schriftlichen Prüfung freigeschaltet wird.</p>
+  <% } %>
+</details>

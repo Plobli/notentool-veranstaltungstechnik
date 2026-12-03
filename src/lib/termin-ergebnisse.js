@@ -348,7 +348,59 @@ function ladeTerminFortschritt(db, terminId) {
   };
 }
 
+// Einzelbewertungen der Prüfer (schriftlich) eines Termins für die Übersicht.
+// Fremde Bögen sind nur sichtbar, wenn der Termin die Einsicht erlaubt oder
+// der Prüfling bereits finalisiert ist – sonst nur der eigene Bogen, damit die
+// unabhängige Korrektur nicht beeinflusst wird.
+// Rückgabe: { zeilen: [{ pruefling, boegen: [{ name, eigener, bereiche,
+// gesamt }] }], ausgeblendet: Anzahl verborgener fremder Bögen }.
+function ladeEinzelbewertungen(db, termin, eigenerPrueferId) {
+  const pruefliche = db
+    .prepare('SELECT id, name, schriftlich_finalisiert FROM pruefling WHERE pruefungstermin_id = ? ORDER BY name')
+    .all(termin.id);
+  const anzahlMap = ladeAnzahlMap(db, termin.id);
+  const zeilen = [];
+  let ausgeblendet = 0;
+  const holeZeilen = db.prepare(
+    `SELECT sp.pruefer_id, u.name AS pruefer_name, sp.teilgebiet, sp.feld, sp.punkte, sp.gestrichen
+       FROM schriftlich_punkt sp JOIN user u ON u.id = sp.pruefer_id
+      WHERE sp.pruefling_id = ? AND sp.pruefer_id IS NOT NULL
+      ORDER BY u.name`
+  );
+  for (const p of pruefliche) {
+    const fremdeSichtbar = Boolean(termin.einsicht_fremd) || Boolean(p.schriftlich_finalisiert);
+    const jePruefer = new Map(); // pruefer_id -> { name, tg, hat }
+    for (const r of holeZeilen.all(p.id)) {
+      if (!jePruefer.has(r.pruefer_id)) {
+        const tg = {};
+        const hat = {};
+        for (const t of TEILGEBIETE) { tg[t.key] = new Map(); hat[t.key] = false; }
+        jePruefer.set(r.pruefer_id, { name: r.pruefer_name, tg, hat });
+      }
+      const e = jePruefer.get(r.pruefer_id);
+      if (!e.tg[r.teilgebiet]) continue;
+      e.tg[r.teilgebiet].set(r.feld, { punkte: r.punkte, gestrichen: r.gestrichen });
+      if (r.punkte !== null) e.hat[r.teilgebiet] = true;
+    }
+    const boegen = [];
+    for (const [prueferId, e] of jePruefer) {
+      const eigener = prueferId === eigenerPrueferId;
+      if (!eigener && !fremdeSichtbar) { ausgeblendet += 1; continue; }
+      const bereiche = {};
+      for (const t of TEILGEBIETE) {
+        bereiche[t.key] = e.hat[t.key] ? berechneTeilgebiet(t.key, e.tg[t.key], anzahlMap[t.key]).punkte : null;
+      }
+      const vollstaendig = TEILGEBIETE.every((t) => bereiche[t.key] !== null);
+      const gesamt = vollstaendig ? berechneSchriftlichGesamt(bereiche).gewichtet : null;
+      if (TEILGEBIETE.some((t) => bereiche[t.key] !== null)) boegen.push({ name: e.name, eigener, bereiche, gesamt });
+    }
+    if (boegen.length) zeilen.push({ pruefling: p, boegen, finalisiert: Boolean(p.schriftlich_finalisiert) });
+  }
+  return { zeilen, ausgeblendet };
+}
+
 module.exports = {
+  ladeEinzelbewertungen,
   ladeAnzahlMap,
   ladeTerminErgebnisse,
   ladeMep,
