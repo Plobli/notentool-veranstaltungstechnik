@@ -292,7 +292,22 @@ function berechneMep(teilgebietePunkte, mepTeilgebiet, mepPunkte) {
   };
 }
 
+// Baut einen lesbaren Hinweis aus den MEP-Details, z. B.
+// "MEP: WISO mind. 69 oder Planung mind. 53 Punkte mündlich".
+function mepTextVon(mepDetails) {
+  if (!mepDetails || mepDetails.length === 0) return '';
+  const teile = mepDetails.map((d) => {
+    const tg = TEILGEBIET_BY_KEY.get(d.key);
+    const name = tg ? tg.name : d.key;
+    return d.noetigeMuendlich !== null
+      ? `${name} mind. ${d.noetigeMuendlich}`
+      : name;
+  });
+  return `MEp: ${teile.join(' oder ')} Punkte mündlich`;
+}
+
 module.exports = {
+  mepTextVon,
   berechneTeilgebiet,
   berechneSchriftlich,
   berechneSchriftlichGesamt,

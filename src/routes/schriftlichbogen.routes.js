@@ -20,6 +20,7 @@ const {
 const {
   berechneTeilgebiet,
   berechneSchriftlichGesamt,
+  mepTextVon,
 } = require('../lib/schriftlich-scoring');
 const { finaleTeilpunkteVon } = require('../lib/termin-ergebnisse');
 
@@ -144,19 +145,6 @@ function ergebnisFuer(teilgebietMaps, anzahlMap, uebernommen = null) {
   };
 }
 
-// Baut einen lesbaren Hinweis aus den MEP-Details, z. B.
-// "MEP: WISO mind. 69 oder Planung mind. 53 Punkte mündlich".
-function mepTextVon(mepDetails) {
-  if (!mepDetails || mepDetails.length === 0) return '';
-  const teile = mepDetails.map((d) => {
-    const tg = TEILGEBIET_BY_KEY.get(d.key);
-    const name = tg ? tg.name : d.key;
-    return d.noetigeMuendlich !== null
-      ? `${name} mind. ${d.noetigeMuendlich}`
-      : name;
-  });
-  return `MEp: ${teile.join(' oder ')} Punkte mündlich`;
-}
 
 // Speichert die übermittelten Felder in den Bogen von `prueferId` (null =
 // finaler Bogen). `felder` ist ein Array von

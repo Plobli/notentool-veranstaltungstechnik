@@ -26,16 +26,12 @@
 </div>
 <%- include('../_ergebnis-tabelle', { zeilen }) %>
 
-<%
-  const kurzName = { wiso: 'WISO', planung: 'Planung', durchfuehrung: 'Durchf.', energie: 'Energie' };
-  // Bei Wiederholern aus dem Vortermin übernommene Bereiche (nicht neu zu bewerten).
-  const uebernommenJe = new Map(zeilen.map(z => [z.pruefling.id,
-    z.wiederholer ? z.wiederholer.uebernommeneBereiche : []]));
-%>
-<details class="einzel-akkordeon">
+<% const kurzName = { wiso: 'WISO', planung: 'Planung', durchfuehrung: 'Durchf.', energie: 'Energie' }; %>
+<details class="einzel-akkordeon" id="einzel-akkordeon">
   <summary>Einzelbewertungen der Prüfer (schriftlich)</summary>
-  <p class="hinweis erklaerung">Bereichspunkte aus den Einzelkorrekturen der Prüfer. Maßgeblich ist der finale Bogen (Tabelle oben).
-    Das Fachgespräch wird gemeinsam bewertet und hat keine Einzelbewertungen.</p>
+  <p class="hinweis erklaerung">Schriftliches Ergebnis nach der Einzelkorrektur jedes Prüfers – zeigt, ob die Prüfer
+    beim Bestehen und bei der MEp übereinstimmen. Maßgeblich ist der finale Bogen (Tabelle oben).
+    Bei Wiederholern sind übernommene Bereiche (W) mit dem Wert aus dem Vortermin eingerechnet.</p>
   <% if (!einzel.zeilen.length) { %>
     <p class="hinweis">Noch keine Einzelbewertungen<%= einzel.ausgeblendet ? ' sichtbar' : '' %>.</p>
   <% } else { %>
@@ -45,6 +41,7 @@
           <th>Prüfling</th><th>Prüfer</th>
           <% teilgebiete.forEach(t => { %><th><%= kurzName[t.key] || t.name %></th><% }) %>
           <th>Gesamt (schr.)</th>
+          <th>Ergebnis</th>
         </tr>
       </thead>
       <tbody>
@@ -57,13 +54,23 @@
                 </td>
               <% } %>
               <td><%= b.name %><% if (b.eigener) { %> <span class="pruefer-meta">(du)</span><% } %></td>
-              <% teilgebiete.forEach(t => { const v = b.bereiche[t.key]; %>
-                <% const ueb = v === null && (uebernommenJe.get(z.pruefling.id) || []).includes(t.key); %>
-                <td class="<%= v !== null && v < 50 ? 'zelle-krit' : '' %>"><%- v !== null ? v
-                  : ueb ? '<span class="wert-leer" title="aus Vortermin übernommen (Wiederholer)">übernommen</span>'
-                  : '<span class="wert-leer">unbewertet</span>' %></td>
+              <% teilgebiete.forEach(t => { const v = b.bereiche[t.key]; const ueb = b.uebernommeneKeys.includes(t.key); %>
+                <td class="<%= v !== null && v < 50 ? 'zelle-krit' : '' %>"><%- v === null ? '<span class="wert-leer">unbewertet</span>' : v %><% if (ueb) { %><span class="ueb-mark" title="aus Vortermin übernommen (Wiederholer)">W</span><% } %></td>
               <% }) %>
-              <td><%- b.gesamt === null ? '<span class="wert-leer">ausstehend</span>' : b.gesamt %></td>
+              <% if (b.ergebnis) { %>
+                <td class="<%= b.ergebnis.gesamt < 50 ? 'zelle-krit' : '' %>"><%= b.ergebnis.gesamt %></td>
+                <td class="status-zelle">
+                  <% if (b.ergebnis.bestanden) { %>
+                    <span class="status-pille status-ok">bestanden</span>
+                  <% } else { %>
+                    <span class="status-pille status-fail">nicht bestanden</span>
+                    <% if (b.ergebnis.mepMoeglich) { %><span class="status-grund"><%= b.ergebnis.mepText %></span><% } %>
+                  <% } %>
+                </td>
+              <% } else { %>
+                <td><span class="wert-leer">ausstehend</span></td>
+                <td class="status-zelle"><span class="status-pille status-offen">offen</span><span class="status-grund">noch nicht alle Bereiche bewertet</span></td>
+              <% } %>
             </tr>
           <% }) %>
         <% }) %>
@@ -76,3 +83,12 @@
       des Prüflings oder wenn die Einsicht in der schriftlichen Prüfung freigeschaltet wird.</p>
   <% } %>
 </details>
+<script>
+  // Auf-/Zu-Zustand der Einzelbewertungen merken.
+  (function () {
+    const d = document.getElementById('einzel-akkordeon');
+    if (!d) return;
+    if (localStorage.getItem('einzelOffen') === '1') d.open = true;
+    d.addEventListener('toggle', () => localStorage.setItem('einzelOffen', d.open ? '1' : '0'));
+  })();
+</script>

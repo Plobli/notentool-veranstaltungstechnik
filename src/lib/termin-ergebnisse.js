@@ -18,6 +18,7 @@ const {
   berechneTeilgebiet,
   berechneSchriftlichGesamt,
   berechneMep,
+  mepTextVon,
   bestehensGruende,
 } = require('./schriftlich-scoring');
 const { berechneFachgespraech, normOverride } = require('./fachgespraech-scoring');
@@ -380,7 +381,7 @@ function ladeTerminFortschritt(db, terminId, prueferId = null) {
 // gesamt }] }], ausgeblendet: Anzahl verborgener fremder Bögen }.
 function ladeEinzelbewertungen(db, termin, eigenerPrueferId) {
   const pruefliche = db
-    .prepare('SELECT id, name, schriftlich_finalisiert FROM pruefling WHERE pruefungstermin_id = ? ORDER BY name')
+    .prepare('SELECT id, name, schriftlich_finalisiert, wiederholt_von FROM pruefling WHERE pruefungstermin_id = ? ORDER BY name')
     .all(termin.id);
   const anzahlMap = ladeAnzahlMap(db, termin.id);
   const zeilen = [];
@@ -393,6 +394,15 @@ function ladeEinzelbewertungen(db, termin, eigenerPrueferId) {
   );
   for (const p of pruefliche) {
     const fremdeSichtbar = Boolean(termin.einsicht_fremd) || Boolean(p.schriftlich_finalisiert);
+    // Wiederholer: im Vortermin bestandene Bereiche fließen mit ihrem
+    // Vortermin-Wert ein (wie in der Bewertungsmatrix).
+    const uebernommen = {};
+    if (p.wiederholt_von) {
+      const vor = finaleTeilpunkteVon(db, p.wiederholt_von);
+      for (const t of TEILGEBIETE) {
+        if (vor[t.key] !== null && vor[t.key] >= BESTEHENSGRENZE) uebernommen[t.key] = vor[t.key];
+      }
+    }
     const jePruefer = new Map(); // pruefer_id -> { name, tg, hat }
     for (const r of holeZeilen.all(p.id)) {
       if (!jePruefer.has(r.pruefer_id)) {
@@ -411,12 +421,30 @@ function ladeEinzelbewertungen(db, termin, eigenerPrueferId) {
       const eigener = prueferId === eigenerPrueferId;
       if (!eigener && !fremdeSichtbar) { ausgeblendet += 1; continue; }
       const bereiche = {};
+      const uebernommeneKeys = [];
       for (const t of TEILGEBIETE) {
-        bereiche[t.key] = e.hat[t.key] ? berechneTeilgebiet(t.key, e.tg[t.key], anzahlMap[t.key]).punkte : null;
+        if (uebernommen[t.key] !== undefined) {
+          bereiche[t.key] = uebernommen[t.key];
+          uebernommeneKeys.push(t.key);
+        } else {
+          bereiche[t.key] = e.hat[t.key] ? berechneTeilgebiet(t.key, e.tg[t.key], anzahlMap[t.key]).punkte : null;
+        }
       }
+      if (!TEILGEBIETE.some((t) => e.hat[t.key])) continue;
+      // Ergebnis nur, wenn alle zu bewertenden Bereiche eingetragen sind –
+      // sonst würden fehlende Bereiche als 0 zählen.
       const vollstaendig = TEILGEBIETE.every((t) => bereiche[t.key] !== null);
-      const gesamt = vollstaendig ? berechneSchriftlichGesamt(bereiche).gewichtet : null;
-      if (TEILGEBIETE.some((t) => bereiche[t.key] !== null)) boegen.push({ name: e.name, eigener, bereiche, gesamt });
+      let ergebnis = null;
+      if (vollstaendig) {
+        const g = berechneSchriftlichGesamt(bereiche);
+        ergebnis = {
+          gesamt: g.gewichtet,
+          bestanden: g.bestanden,
+          mepMoeglich: g.mepMoeglich,
+          mepText: mepTextVon(g.mepDetails),
+        };
+      }
+      boegen.push({ name: e.name, eigener, bereiche, uebernommeneKeys, ergebnis });
     }
     if (boegen.length) zeilen.push({ pruefling: p, boegen, finalisiert: Boolean(p.schriftlich_finalisiert) });
   }
