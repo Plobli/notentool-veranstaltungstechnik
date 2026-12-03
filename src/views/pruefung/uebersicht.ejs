@@ -1,8 +1,6 @@
 <h1><%= termin.name %> <span class="art-badge art-<%= termin.art %>"><%= artLabel %></span></h1>
 
-<% if (user.role === 'admin') { %>
-  <p class="hinweis"><a href="/admin/termine/<%= termin.id %>">Prüflinge &amp; Stammdaten verwalten</a></p>
-<% } %>
+<p class="hinweis"><a href="/admin/termine/<%= termin.id %>">Prüflinge verwalten</a></p>
 
 <section class="bereich-links">
   <% bereiche.forEach(b => { %>

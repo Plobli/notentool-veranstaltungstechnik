@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDb } = require('../db');
-const { requireAdmin } = require('../middleware');
+const { requireAdmin, requireAuth } = require('../middleware');
 const { ART_LABEL, nameVorschlaege } = require('../lib/pruefung');
 const { slugify, eindeutigerSlug } = require('../lib/slug');
 const { ladeTerminErgebnisse } = require('../lib/termin-ergebnisse');
@@ -94,7 +94,9 @@ function hatErgebnisse(db, prueflingId) {
   return Boolean(mep);
 }
 
-router.get('/admin/termine/:id', requireAdmin, (req, res) => {
+// Prüflinge verwalten: für alle angemeldeten Nutzer (auch Prüfer dürfen
+// Prüflinge anlegen/löschen, Wiederholer importieren und Prüfungen löschen).
+router.get('/admin/termine/:id', requireAuth, (req, res) => {
   const db = getDb();
   const termin = db.prepare('SELECT * FROM pruefungstermin WHERE id = ?').get(req.params.id);
   if (!termin) return res.status(404).send('Prüfungstermin nicht gefunden.');
@@ -105,17 +107,21 @@ router.get('/admin/termine/:id', requireAdmin, (req, res) => {
   res.render('admin/termin', { title: termin.name, user: req.user, termin, pruefliche });
 });
 
-router.post('/admin/termine/:id/pruefling', requireAdmin, (req, res) => {
-  const { name, betrieb } = req.body;
-  getDb()
-    .prepare('INSERT INTO pruefling (pruefungstermin_id, name, betrieb) VALUES (?, ?, ?)')
-    .run(req.params.id, name, betrieb || null);
+router.post('/admin/termine/:id/pruefling', requireAuth, (req, res) => {
+  const db = getDb();
+  const termin = db.prepare('SELECT id FROM pruefungstermin WHERE id = ?').get(req.params.id);
+  if (!termin) return res.status(404).send('Prüfungstermin nicht gefunden.');
+  const name = (req.body.name || '').trim();
+  const betrieb = (req.body.betrieb || '').trim();
+  if (!name) return res.redirect(`/admin/termine/${termin.id}`);
+  db.prepare('INSERT INTO pruefling (pruefungstermin_id, name, betrieb) VALUES (?, ?, ?)')
+    .run(termin.id, name, betrieb || null);
   res.redirect(`/admin/termine/${req.params.id}`);
 });
 
 // Prüfling löschen – nur, solange er keine Bewertungen hat (verhindert
 // versehentlichen Verlust erfasster Ergebnisse).
-router.post('/admin/termine/:id/pruefling/:prueflingId/loeschen', requireAdmin, (req, res) => {
+router.post('/admin/termine/:id/pruefling/:prueflingId/loeschen', requireAuth, (req, res) => {
   const db = getDb();
   const pruefling = db
     .prepare('SELECT id FROM pruefling WHERE id = ? AND pruefungstermin_id = ?')
@@ -126,6 +132,37 @@ router.post('/admin/termine/:id/pruefling/:prueflingId/loeschen', requireAdmin, 
   }
   db.prepare('DELETE FROM pruefling WHERE id = ?').run(pruefling.id);
   res.redirect(`/admin/termine/${req.params.id}`);
+});
+
+// Prüfung komplett löschen (alle angemeldeten Nutzer). Alle Prüflinge und Bewertungen des
+// Termins werden per ON DELETE CASCADE mitgelöscht. Zur Absicherung muss der
+// Name der Prüfung eingetippt werden. Gesperrt, solange Wiederholer in einem
+// anderen Termin auf Prüflinge dieses Termins verweisen – sonst gingen deren
+// übernommene (bestandene) Teilergebnisse verloren.
+router.post('/admin/termine/:id/loeschen', requireAuth, (req, res) => {
+  const db = getDb();
+  const termin = db.prepare('SELECT * FROM pruefungstermin WHERE id = ?').get(req.params.id);
+  if (!termin) return res.status(404).send('Prüfungstermin nicht gefunden.');
+  if ((req.body.bestaetigung || '').trim() !== termin.name) {
+    return res.status(400).send('Bestätigung stimmt nicht mit dem Namen der Prüfung überein. Nichts gelöscht.');
+  }
+  const verweise = db
+    .prepare(
+      `SELECT t.name AS termin, w.name AS pruefling
+         FROM pruefling w
+         JOIN pruefling q ON q.id = w.wiederholt_von
+         JOIN pruefungstermin t ON t.id = w.pruefungstermin_id
+        WHERE q.pruefungstermin_id = ? AND w.pruefungstermin_id != ?`
+    )
+    .all(termin.id, termin.id);
+  if (verweise.length) {
+    const liste = verweise.map((v) => `${v.pruefling} (${v.termin})`).join(', ');
+    return res
+      .status(409)
+      .send(`Prüfung kann nicht gelöscht werden: Wiederholer in anderen Prüfungen übernehmen Ergebnisse von hier: ${liste}`);
+  }
+  db.prepare('DELETE FROM pruefungstermin WHERE id = ?').run(termin.id);
+  res.redirect(req.user.role === 'admin' ? '/admin' : '/');
 });
 
 // --- Wiederholer importieren ---
@@ -153,7 +190,7 @@ function teileStatus(zeile) {
   return { insgesamtBestanden, offen, uebernommen };
 }
 
-router.get('/admin/termine/:id/import', requireAdmin, (req, res) => {
+router.get('/admin/termine/:id/import', requireAuth, (req, res) => {
   const db = getDb();
   const termin = db.prepare('SELECT * FROM pruefungstermin WHERE id = ?').get(req.params.id);
   if (!termin) return res.status(404).send('Prüfungstermin nicht gefunden.');
@@ -192,7 +229,7 @@ router.get('/admin/termine/:id/import', requireAdmin, (req, res) => {
   });
 });
 
-router.post('/admin/termine/:id/import', requireAdmin, (req, res) => {
+router.post('/admin/termine/:id/import', requireAuth, (req, res) => {
   const db = getDb();
   const termin = db.prepare('SELECT * FROM pruefungstermin WHERE id = ?').get(req.params.id);
   if (!termin) return res.status(404).send('Prüfungstermin nicht gefunden.');

@@ -481,7 +481,17 @@ table.fg-gesamt-tabelle .fg-status { white-space: normal; text-align: right; }
   padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg);
   background: var(--g-1200); text-decoration: none; color: var(--g-100);
   transition: background-color 0.12s ease; }
-.bereich-karte:hover { background: var(--g-1100); }
+.bereich-karte { position: relative; padding-right: calc(var(--space-5) + 1.5rem);
+  transition: background-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease; }
+/* Pfeil unten rechts: macht die Karte als klickbar erkennbar (auch auf
+   Touch-Geräten ohne Hover). */
+.bereich-karte::after { content: "→"; position: absolute; right: var(--space-4); bottom: var(--space-3);
+  font-size: 1.25rem; line-height: 1; font-weight: 700; color: currentColor; opacity: 0.7;
+  transition: transform 0.12s ease, opacity 0.12s ease; }
+.bereich-karte:hover { background: var(--g-1100); transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+.bereich-karte:hover::after { transform: translateX(4px); opacity: 1; }
+.bereich-karte:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .bereich-karte-name { font-weight: 700; font-size: 1.05rem; color: var(--g-100); }
 .bereich-karte-hinweis { font-size: 0.82rem; color: var(--g-700); }
 

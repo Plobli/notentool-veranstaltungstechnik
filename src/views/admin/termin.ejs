@@ -39,4 +39,16 @@
   <% } %>
 </section>
 
+<section class="admin-block">
+    <h2>Prüfung löschen</h2>
+    <p class="hinweis">Löscht die Prüfung samt aller Prüflinge und Bewertungen unwiderruflich
+      (tägliches Backup bleibt erhalten). Zur Bestätigung den Namen der Prüfung eintippen:
+      <strong><%= termin.name %></strong></p>
+    <form method="post" action="/admin/termine/<%= termin.id %>/loeschen" class="stamm-neu"
+          onsubmit="return confirm('Prüfung wirklich endgültig löschen?');">
+      <input type="text" name="bestaetigung" placeholder="<%= termin.name %>" required autocomplete="off">
+      <button type="submit" class="btn btn-klein">Prüfung löschen</button>
+    </form>
+  </section>
+
 <p class="hinweis"><a href="/pruefung/<%= termin.slug %>">← zur Prüfungs-Übersicht</a></p>
