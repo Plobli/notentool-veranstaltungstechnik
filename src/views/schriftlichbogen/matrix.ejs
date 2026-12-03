@@ -94,8 +94,8 @@
             </h2>
             <% if (['planung','durchfuehrung','energie'].includes(tg.key) && anzahlGesperrt.has(tg.key)) { %>
               <span class="anzahl-label anzahl-gesperrt"
-                title="Gesperrt, weil in diesem Bereich schon Punkte eingetragen sind – eine Änderung würde alle bisherigen Bewertungen verschieben.">
-                Fragen: <strong><%= anzahlMap[tg.key] %></strong> · gesperrt
+                title="Nicht mehr änderbar, weil in diesem Bereich schon Punkte eingetragen sind – eine Änderung würde alle bisherigen Bewertungen verschieben.">
+                Fragen: <strong><%= anzahlMap[tg.key] %></strong>
               </span>
             <% } else if (['planung','durchfuehrung','energie'].includes(tg.key)) { %>
               <form method="post" action="/pruefung/<%= termin.slug %>/schriftlich/anzahl" class="anzahl-form">
