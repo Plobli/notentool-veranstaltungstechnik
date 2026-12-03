@@ -272,6 +272,7 @@ router.get('/pruefung/:slug/schriftlich', requireAuth, ladeTermin, (req, res) =>
     uebernommeneBereiche,
     uebernommeneFelder,
     ohnePunkte,
+    anzahlGesperrt: gesperrteAnzahlBereiche(db, termin.id),
     fremdWerte,
     bereiche: bereicheFuer(termin.art),
     aktiverBereich: 'schriftlich',
@@ -310,6 +311,13 @@ function ladeFremdWerte(db, prueflingIds, eigenerPrueferId) {
 router.post('/pruefung/:slug/schriftlich/anzahl', requireAuth, ladeTermin, (req, res) => {
   const db = getDb();
   const termin = req.termin;
+  const gesperrt = gesperrteAnzahlBereiche(db, termin.id);
+  const versucht = KONFIGURIERBARE_TEILGEBIETE.filter((k) => req.body[`anzahl_${k}`] !== undefined);
+  if (versucht.length && versucht.every((k) => gesperrt.has(k))) {
+    return res
+      .status(409)
+      .send('Die Fragenanzahl kann nicht mehr geändert werden, weil in diesem Bereich schon Punkte eingetragen sind.');
+  }
   speichereAnzahl(db, termin.id, req.body);
   res.redirect(`/pruefung/${termin.slug}/schriftlich`);
 });
@@ -429,6 +437,20 @@ router.post('/pruefung/:slug/schriftlich/feld', requireAuth, ladeTermin, express
 
 // Liest Felder anzahl_<teilgebiet> aus dem Body und speichert sie je Termin.
 // Gültige Teilgebiete: KONFIGURIERBARE_TEILGEBIETE. Wert wird auf [1,20] geklemmt.
+// Bereiche, in denen schon Punkte eingetragen sind (irgendein Prüfer oder der
+// finale Bogen). Dort ist die Fragenanzahl gesperrt: eine Änderung würde die
+// Normierung und damit die Punkte aller bisherigen Bögen still verschieben.
+function gesperrteAnzahlBereiche(db, terminId) {
+  const rows = db
+    .prepare(
+      `SELECT DISTINCT sp.teilgebiet FROM schriftlich_punkt sp
+         JOIN pruefling p ON p.id = sp.pruefling_id
+        WHERE p.pruefungstermin_id = ? AND sp.punkte IS NOT NULL`
+    )
+    .all(terminId);
+  return new Set(rows.map((r) => r.teilgebiet));
+}
+
 function speichereAnzahl(db, terminId, body) {
   const upsert = db.prepare(
     `INSERT INTO schriftlich_config (pruefungstermin_id, teilgebiet, anzahl_fragen)
@@ -436,8 +458,10 @@ function speichereAnzahl(db, terminId, body) {
      ON CONFLICT(pruefungstermin_id, teilgebiet)
      DO UPDATE SET anzahl_fragen = excluded.anzahl_fragen`
   );
+  const gesperrt = gesperrteAnzahlBereiche(db, terminId);
   const tx = db.transaction(() => {
     for (const key of KONFIGURIERBARE_TEILGEBIETE) {
+      if (gesperrt.has(key)) continue;
       const raw = body[`anzahl_${key}`];
       if (raw === undefined || raw === '') continue;
       let n = Number(raw);

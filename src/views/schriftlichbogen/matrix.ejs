@@ -92,7 +92,12 @@
               <span class="tg-gewicht" title="Gewichtung innerhalb der schriftlichen Prüfung"><%= tg.gewicht %> %</span>
               <% if (tg.sperrfach) { %><span class="tg-sperrfach" title="Sperrfach – muss mindestens ausreichend sein">Sperrfach</span><% } %>
             </h2>
-            <% if (['planung','durchfuehrung','energie'].includes(tg.key)) { %>
+            <% if (['planung','durchfuehrung','energie'].includes(tg.key) && anzahlGesperrt.has(tg.key)) { %>
+              <span class="anzahl-label anzahl-gesperrt"
+                title="Gesperrt, weil in diesem Bereich schon Punkte eingetragen sind – eine Änderung würde alle bisherigen Bewertungen verschieben.">
+                Fragen: <strong><%= anzahlMap[tg.key] %></strong> · gesperrt
+              </span>
+            <% } else if (['planung','durchfuehrung','energie'].includes(tg.key)) { %>
               <form method="post" action="/pruefung/<%= termin.slug %>/schriftlich/anzahl" class="anzahl-form">
                 <label class="anzahl-label">Fragen:
                   <input type="number" min="1" max="20" step="1"
@@ -101,6 +106,7 @@
                     value="<%= anzahlMap[tg.key] %>">
                 </label>
                 <button type="submit" class="anzahl-speichern">Speichern</button>
+                <span class="anzahl-label" title="Sobald jemand in diesem Bereich Punkte einträgt, wird die Fragenanzahl gesperrt.">Vor der ersten Korrektur festlegen</span>
               </form>
             <% } %>
           </div>
