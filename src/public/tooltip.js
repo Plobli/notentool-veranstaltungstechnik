@@ -1,7 +1,9 @@
-// Sofort sichtbare Tooltips statt der verzögerten Browser-Tooltips.
+// Schnellere Tooltips statt der träge verzögerten Browser-Tooltips: erscheinen
+// nach kurzer Verweildauer (VERZOEGERUNG); ist schon einer offen, kommt der
+// nächste beim Weiterfahren sofort.
 // Beim Überfahren eines Elements mit title-Attribut wird der Text in
 // data-tip verschoben (damit der native Tooltip nicht zusätzlich erscheint)
-// und sofort in einer eigenen Blase angezeigt. Bei Tastaturfokus ebenso.
+// und in einer eigenen Blase angezeigt. Bei Tastaturfokus sofort.
 (function () {
   const blase = document.createElement('div');
   blase.className = 'tooltip-blase';
@@ -9,7 +11,11 @@
   blase.hidden = true;
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(blase));
 
+  const VERZOEGERUNG = 300; // ms Verweildauer, bevor ein Tooltip erscheint
+  const NACHLAUF = 400; // ms nach dem Schließen, in denen der nächste sofort kommt
   let aktiv = null;
+  let timer = null;
+  let zuletztSichtbar = 0;
 
   function ziel(el) {
     while (el && el !== document.body) {
@@ -19,12 +25,17 @@
     return null;
   }
 
-  function zeige(el) {
+  // title -> data-tip, damit der verzögerte Browser-Tooltip nicht zusätzlich kommt.
+  function uebernimmTitel(el) {
     if (el.hasAttribute('title')) {
       const t = el.getAttribute('title');
       el.removeAttribute('title');
       if (t) el.setAttribute('data-tip', t);
     }
+  }
+
+  function zeige(el) {
+    uebernimmTitel(el);
     const text = el.getAttribute('data-tip');
     if (!text) return;
     aktiv = el;
@@ -41,13 +52,28 @@
   }
 
   function verstecke() {
+    clearTimeout(timer);
+    if (!blase.hidden) zuletztSichtbar = Date.now();
     aktiv = null;
     blase.hidden = true;
   }
 
+  // Zeigt den Tooltip nach der Verzögerung – oder sofort, wenn gerade einer
+  // offen ist bzw. eben erst geschlossen wurde.
+  function planeZeigen(el) {
+    clearTimeout(timer);
+    uebernimmTitel(el);
+    const warm = !blase.hidden || Date.now() - zuletztSichtbar < NACHLAUF;
+    if (!blase.hidden) zuletztSichtbar = Date.now();
+    blase.hidden = true;
+    aktiv = el;
+    if (warm) zeige(el);
+    else timer = setTimeout(() => { if (aktiv === el) zeige(el); }, VERZOEGERUNG);
+  }
+
   document.addEventListener('mouseover', (e) => {
     const el = ziel(e.target);
-    if (el && el !== aktiv) zeige(el);
+    if (el && el !== aktiv) planeZeigen(el);
     else if (!el && aktiv) verstecke();
   });
   document.addEventListener('focusin', (e) => {
