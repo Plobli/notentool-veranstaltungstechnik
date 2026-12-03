@@ -16,5 +16,8 @@
   <% }) %>
 </section>
 
-<h2>Ergebnisübersicht</h2>
+<div class="ergebnis-kopf">
+  <h2>Ergebnisübersicht</h2>
+  <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>/export" target="_blank" rel="noopener">Als PDF exportieren</a>
+</div>
 <%- include('../_ergebnis-tabelle', { zeilen }) %>

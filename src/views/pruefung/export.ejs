@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Ergebnisse <%= termin.name %></title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    body { background: #fff; color: #000; margin: 0; padding: 24px; }
+    .export-kopf { display: flex; justify-content: space-between; align-items: baseline;
+      border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 16px; }
+    .export-kopf h1 { margin: 0; font-size: 1.4rem; }
+    .export-meta { font-size: 0.8rem; color: #444; text-align: right; }
+    .ergebnis-tabelle { width: 100%; font-size: 0.8rem; }
+    .ergebnis-tabelle tr { break-inside: avoid; }
+    .legende { margin-top: 14px; font-size: 0.75rem; color: #444; }
+    .export-aktionen { margin-bottom: 16px; display: flex; gap: 8px; }
+    /* Farben (rote Zellen, Status-Pillen) auch im Druck erhalten. */
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @media print {
+      body { padding: 0; }
+      .export-aktionen { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="export-aktionen">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Drucken / Als PDF speichern</button>
+    <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>">← zurück</a>
+  </div>
+
+  <div class="export-kopf">
+    <div>
+      <h1>Prüfungsergebnisse <%= termin.name %></h1>
+      <div class="export-meta" style="text-align:left"><%= artLabel %> · Fachkraft für Veranstaltungstechnik</div>
+    </div>
+    <div class="export-meta">
+      <%= zeilen.length %> Prüfling<%= zeilen.length === 1 ? '' : 'e' %><br>
+      Stand: <%= stand %>
+    </div>
+  </div>
+
+  <%- include('../_ergebnis-tabelle', { zeilen }) %>
+
+  <p class="legende">
+    Punkte je Prüfungsbereich (0–100). Rot: unter 50 Punkten.
+    W: Wiederholer bzw. aus dem Vortermin übernommener Bereich.
+    MEp: Mündliche Ergänzungsprüfung (schriftliches Ergebnis und mündliche Ergänzung im Verhältnis 2:1).
+  </p>
+
+  <script>
+    window.addEventListener('load', () => setTimeout(() => window.print(), 300));
+  </script>
+</body>
+</html>

@@ -695,3 +695,4 @@ footer #autosave-status:empty { display: none; }
 .pruefling-umbenennen[open] { flex-basis: 100%; }
 .pruefling-umbenennen form { margin-top: var(--space-2); }
 .admin-karte .pruefling-umbenennen + .admin-inline-form { margin-left: 0; }
+.ergebnis-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }

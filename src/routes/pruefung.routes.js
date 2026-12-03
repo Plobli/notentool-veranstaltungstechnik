@@ -31,6 +31,20 @@ router.get('/pruefung/:slug', requireAuth, ladeTermin, (req, res) => {
   });
 });
 
+// Druckansicht der Ergebnisübersicht (A4 quer) – wird im Browser über
+// "Als PDF speichern" zum PDF-Export. Eigenständige Seite ohne Layout.
+router.get('/pruefung/:slug/export', requireAuth, ladeTermin, (req, res) => {
+  const db = getDb();
+  const termin = req.termin;
+  res.render('pruefung/export', {
+    layout: false,
+    termin,
+    artLabel: ART_LABEL[termin.art] || termin.art,
+    zeilen: ladeTerminErgebnisse(db, termin.id),
+    stand: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' }),
+  });
+});
+
 // Platzhalter für strukturell vorbereitete, aber noch nicht umgesetzte Bereiche
 // (MEP; Zwischenprüfung Schriftlich/Mündlich).
 function platzhalter(bereichName, aktiverBereich) {

@@ -54,7 +54,8 @@ app.use(parseCookies);
 app.use((req, res, next) => {
   const originalRender = res.render.bind(res);
   res.render = (view, options = {}, callback) => {
-    if (view === 'layout') return originalRender(view, options, callback);
+    // layout: false = eigenständige Seite ohne Layout (z.B. Druck-/PDF-Export).
+    if (view === 'layout' || options.layout === false) return originalRender(view, options, callback);
     originalRender(view, options, (err, html) => {
       if (err) return next(err);
       originalRender('layout', { ...options, body: html }, callback);
