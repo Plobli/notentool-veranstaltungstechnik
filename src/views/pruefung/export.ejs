@@ -2,15 +2,17 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <title>Ergebnisse <%= termin.name %></title>
+  <title><%= titel %></title>
   <link rel="stylesheet" href="/style.css">
   <style>
     @page { size: A4 landscape; margin: 12mm; }
     body { background: #fff; color: #000; margin: 0; padding: 24px; }
+    .export-abschnitt + .export-abschnitt { break-before: page; margin-top: 32px; }
     .export-kopf { display: flex; justify-content: space-between; align-items: baseline;
       border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 16px; }
     .export-kopf h1 { margin: 0; font-size: 1.4rem; }
-    .export-meta { font-size: 0.8rem; color: #444; text-align: right; }
+    .export-meta { font-size: 0.8rem; color: #444; }
+    .export-meta-rechts { text-align: right; }
     .ergebnis-tabelle { width: 100%; font-size: 0.8rem; }
     .ergebnis-tabelle tr { break-inside: avoid; }
     .legende { margin-top: 14px; font-size: 0.75rem; color: #444; }
@@ -20,33 +22,42 @@
     @media print {
       body { padding: 0; }
       .export-aktionen { display: none; }
+      .export-abschnitt + .export-abschnitt { margin-top: 0; }
     }
   </style>
 </head>
 <body>
   <div class="export-aktionen">
     <button type="button" class="btn btn-primary" onclick="window.print()">Drucken / Als PDF speichern</button>
-    <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>">← zurück</a>
+    <a class="btn btn-klein" href="<%= zurueck %>">← zurück</a>
   </div>
 
-  <div class="export-kopf">
-    <div>
-      <h1>Prüfungsergebnisse <%= termin.name %></h1>
-      <div class="export-meta" style="text-align:left"><%= artLabel %> · Fachkraft für Veranstaltungstechnik</div>
-    </div>
-    <div class="export-meta">
-      <%= zeilen.length %> Prüfling<%= zeilen.length === 1 ? '' : 'e' %><br>
-      Stand: <%= stand %>
-    </div>
-  </div>
+  <% if (!abschnitte.length) { %>
+    <p>Keine Prüfungen vorhanden.</p>
+  <% } %>
 
-  <%- include('../_ergebnis-tabelle', { zeilen }) %>
+  <% abschnitte.forEach(a => { %>
+    <section class="export-abschnitt">
+      <div class="export-kopf">
+        <div>
+          <h1>Prüfungsergebnisse <%= a.termin.name %></h1>
+          <div class="export-meta"><%= a.artLabel %> · Fachkraft für Veranstaltungstechnik</div>
+        </div>
+        <div class="export-meta export-meta-rechts">
+          <%= a.zeilen.length %> Prüfling<%= a.zeilen.length === 1 ? '' : 'e' %><br>
+          Stand: <%= stand %>
+        </div>
+      </div>
 
-  <p class="legende">
-    Punkte je Prüfungsbereich (0–100). Rot: unter 50 Punkten.
-    W: Wiederholer bzw. aus dem Vortermin übernommener Bereich.
-    MEp: Mündliche Ergänzungsprüfung (schriftliches Ergebnis und mündliche Ergänzung im Verhältnis 2:1).
-  </p>
+      <%- include('../_ergebnis-tabelle', { zeilen: a.zeilen }) %>
+
+      <p class="legende">
+        Punkte je Prüfungsbereich (0–100). Rot: unter 50 Punkten.
+        W: Wiederholer bzw. aus dem Vortermin übernommener Bereich.
+        MEp: Mündliche Ergänzungsprüfung (schriftliches Ergebnis und mündliche Ergänzung im Verhältnis 2:1).
+      </p>
+    </section>
+  <% }) %>
 
   <script>
     window.addEventListener('load', () => setTimeout(() => window.print(), 300));

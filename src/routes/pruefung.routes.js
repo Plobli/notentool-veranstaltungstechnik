@@ -33,15 +33,36 @@ router.get('/pruefung/:slug', requireAuth, ladeTermin, (req, res) => {
 
 // Druckansicht der Ergebnisübersicht (A4 quer) – wird im Browser über
 // "Als PDF speichern" zum PDF-Export. Eigenständige Seite ohne Layout.
+// Je Prüfung (/pruefung/:slug/export) oder alle Prüfungen (/export), dann
+// jede Prüfung auf einer eigenen Seite.
+function exportStand() {
+  return new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function exportAbschnitt(db, termin) {
+  return { termin, artLabel: ART_LABEL[termin.art] || termin.art, zeilen: ladeTerminErgebnisse(db, termin.id) };
+}
+
 router.get('/pruefung/:slug/export', requireAuth, ladeTermin, (req, res) => {
-  const db = getDb();
-  const termin = req.termin;
   res.render('pruefung/export', {
     layout: false,
-    termin,
-    artLabel: ART_LABEL[termin.art] || termin.art,
-    zeilen: ladeTerminErgebnisse(db, termin.id),
-    stand: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' }),
+    titel: `Ergebnisse ${req.termin.name}`,
+    zurueck: `/pruefung/${req.termin.slug}`,
+    abschnitte: [exportAbschnitt(getDb(), req.termin)],
+    stand: exportStand(),
+  });
+});
+
+router.get('/export', requireAuth, (req, res) => {
+  const db = getDb();
+  // Reihenfolge wie im Dashboard: aktive vor vergangenen, jeweils neueste zuerst.
+  const termine = db.prepare('SELECT * FROM pruefungstermin ORDER BY ist_aktiv DESC, id DESC').all();
+  res.render('pruefung/export', {
+    layout: false,
+    titel: 'Ergebnisse aller Prüfungen',
+    zurueck: '/',
+    abschnitte: termine.map((t) => exportAbschnitt(db, t)),
+    stand: exportStand(),
   });
 });
 
