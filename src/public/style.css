@@ -199,6 +199,8 @@ table.bogen .feld-input {
 }
 /* Fremd-Werte nur zur Anzeige – Klicks darauf sollen ins Eingabefeld gehen. */
 table.bogen .fremd-werte { pointer-events: none; }
+/* Zahlen und Label der fremden Bewertungen bleiben für Tooltips hoverbar. */
+table.bogen .fremd-werte .fremd-wert { pointer-events: auto; }
 /* Platz für den Streich-Button links schaffen (nur WISO-Zellen). */
 table.bogen td.feld-zelle:has(.strich-btn) .feld-input { padding-left: 2rem; }
 table.bogen .feld-input::-webkit-outer-spin-button,
@@ -544,6 +546,7 @@ table.fg-gesamt-tabelle .fg-status { white-space: normal; text-align: right; }
    mehreren Prüfern direkt nebeneinander. */
 .fremd-werte { display: flex; flex-wrap: wrap; justify-content: flex-end;
   gap: 2px; margin-top: 0.15rem; padding: 0 10px 4px; }
+.fremd-kuerzel { font-size: 0.5625rem; font-weight: 700; letter-spacing: 0.03em; color: var(--g-900); margin-right: 3px; }
 .fremd-wert { font-size: 0.6875rem; color: var(--g-1000); background: var(--g-300); border-radius: 3px;
   padding: 0 4px; cursor: help; }
 
