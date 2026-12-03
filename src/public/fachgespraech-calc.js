@@ -151,7 +151,7 @@
     tr.className = 'fg-zeile';
     tr.dataset.skala = '';
     const skalaButtons = Array.from(bereich.querySelectorAll('.fg-zeile:first-child .fg-skala-btn'))
-      .map((b) => `<button type="button" class="fg-skala-btn" data-skala="${b.dataset.skala}" title="${b.title}">${b.textContent}</button>`)
+      .map((b) => `<button type="button" class="fg-skala-btn" data-skala="${b.dataset.skala}" title="${b.title || b.dataset.tip || ''}">${b.textContent}</button>`)
       .join('');
     tr.innerHTML =
       '<td class="fg-zeile-nr"><span class="fg-nr"></span>' +

@@ -5,6 +5,11 @@
   function zeigBereich(v) {
     return v === null || v === undefined ? '<span class="wert-leer">unbewertet</span>' : v;
   }
+  // Schriftlich bestanden ohne bekannte Punkte: "bestanden" statt Platzhalterwert.
+  const OHNE_PUNKTE = '<span class="wert-ohne-punkte" title="Bestanden, Punkte unbekannt (aus einer älteren Prüfung übernommen)">bestanden</span>';
+  function zeigSchriftlich(z, key) {
+    return z.schriftlichOhnePunkte && z.bereiche[key] !== null ? OHNE_PUNKTE : zeigBereich(z.bereiche[key]);
+  }
   // Gesamtwert; solange nicht alle Bereiche vorliegen: "ausstehend".
   function zeigGesamt(v) {
     return v === null || v === undefined ? '<span class="wert-leer">ausstehend</span>' : v;
@@ -49,13 +54,13 @@
           <%= z.pruefling.name %>
           <% if (z.wiederholer) { %><span class="rolle-badge rolle-pruefer" title="Wiederholer – übernommene Teile mit „W“ markiert">W</span><% } %>
         </td>
-        <td class="<%= kritKlasse(z.bereiche.wiso) %>"><%- zeigBereich(z.bereiche.wiso) %><%- uebMark(z, 'wiso') %></td>
-        <td class="<%= kritKlasse(z.bereiche.planung) %>"><%- zeigBereich(z.bereiche.planung) %><%- uebMark(z, 'planung') %></td>
-        <td class="<%= kritKlasse(z.bereiche.durchfuehrung) %>"><%- zeigBereich(z.bereiche.durchfuehrung) %><%- uebMark(z, 'durchfuehrung') %></td>
-        <td class="<%= kritKlasse(z.bereiche.energie) %>"><%- zeigBereich(z.bereiche.energie) %><%- uebMark(z, 'energie') %></td>
+        <td class="<%= z.schriftlichOhnePunkte ? '' : kritKlasse(z.bereiche.wiso) %>"><%- zeigSchriftlich(z, 'wiso') %><%- uebMark(z, 'wiso') %></td>
+        <td class="<%= z.schriftlichOhnePunkte ? '' : kritKlasse(z.bereiche.planung) %>"><%- zeigSchriftlich(z, 'planung') %><%- uebMark(z, 'planung') %></td>
+        <td class="<%= z.schriftlichOhnePunkte ? '' : kritKlasse(z.bereiche.durchfuehrung) %>"><%- zeigSchriftlich(z, 'durchfuehrung') %><%- uebMark(z, 'durchfuehrung') %></td>
+        <td class="<%= z.schriftlichOhnePunkte ? '' : kritKlasse(z.bereiche.energie) %>"><%- zeigSchriftlich(z, 'energie') %><%- uebMark(z, 'energie') %></td>
         <td class="<%= kritKlasse(z.bereiche.fachgespraech) %>"><%- zeigBereich(z.bereiche.fachgespraech) %><%- uebMark(z, 'fachgespraech') %></td>
-        <td class="<%= kritKlasse(z.schriftlich.gesamt) %>"><%- zeigGesamt(z.schriftlich.gesamt) %></td>
-        <td><%- zeigGesamt(z.gesamtAlles) %></td>
+        <td class="<%= z.schriftlichOhnePunkte ? '' : kritKlasse(z.schriftlich.gesamt) %>"><%- z.schriftlichOhnePunkte && z.schriftlich.gesamt !== null ? OHNE_PUNKTE : zeigGesamt(z.schriftlich.gesamt) %></td>
+        <td><%- z.schriftlichOhnePunkte ? '<span class="wert-leer" title="Nicht berechenbar: schriftliche Punkte unbekannt">nicht berechenbar</span>' : zeigGesamt(z.gesamtAlles) %></td>
         <td>
           <% if (z.mep) { %>
             <span class="<%= z.mep.bestanden ? 'ok' : 'error' %>"

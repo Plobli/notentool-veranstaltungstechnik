@@ -142,9 +142,18 @@ function finaleTeilpunkteVon(db, prueflingId) {
 }
 
 // Baut je Prüfling die vollständige Ergebniszeile für das Dashboard.
+// Schriftlich ohne bekannte Punkte? Eigenes Flag oder – bei Wiederholern –
+// das Flag des Ursprungs-Prüflings, von dem die Bereiche übernommen werden.
+function schriftlichOhnePunkte(db, pruefling) {
+  if (pruefling.schriftlich_ohne_punkte) return true;
+  if (!pruefling.wiederholt_von) return false;
+  const vor = db.prepare('SELECT schriftlich_ohne_punkte FROM pruefling WHERE id = ?').get(pruefling.wiederholt_von);
+  return Boolean(vor && vor.schriftlich_ohne_punkte);
+}
+
 function ladeTerminErgebnisse(db, terminId) {
   const pruefliche = db
-    .prepare('SELECT id, name, betrieb, wiederholt_von FROM pruefling WHERE pruefungstermin_id = ? ORDER BY name')
+    .prepare('SELECT id, name, betrieb, wiederholt_von, schriftlich_ohne_punkte FROM pruefling WHERE pruefungstermin_id = ? ORDER BY name')
     .all(terminId);
   const ids = pruefliche.map((p) => p.id);
   const anzahlMap = ladeAnzahlMap(db, terminId);
@@ -275,6 +284,7 @@ function ladeTerminErgebnisse(db, terminId) {
 
     return {
       pruefling: p,
+      schriftlichOhnePunkte: schriftlichOhnePunkte(db, p),
       bereiche,
       schriftlich: {
         gesamt: schriftlichVollstaendig ? gesamtInfo.gewichtet : null,
@@ -452,6 +462,7 @@ function ladeEinzelbewertungen(db, termin, eigenerPrueferId) {
 }
 
 module.exports = {
+  schriftlichOhnePunkte,
   ladeEinzelbewertungen,
   ladeAnzahlMap,
   ladeTerminErgebnisse,

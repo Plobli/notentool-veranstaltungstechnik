@@ -12,12 +12,17 @@
         <li class="admin-karte">
           <span class="admin-karte-titel"><%= p.name %></span>
           <% if (p.betrieb) { %><span class="pruefer-meta"><%= p.betrieb %></span><% } %>
+          <% if (p.schriftlich_ohne_punkte) { %><span class="rolle-badge rolle-pruefer" title="Schriftlich bestanden, Punkte unbekannt">schriftl. ohne Punkte</span><% } %>
           <% if (p.wiederholt_von) { %><span class="rolle-badge rolle-pruefer" title="Wiederholer aus einem Vortermin">Wiederholer</span><% } %>
           <details class="admin-inline-form pruefling-umbenennen">
             <summary class="btn btn-klein">Umbenennen</summary>
             <form method="post" action="/admin/termine/<%= termin.id %>/pruefling/<%= p.id %>/umbenennen" class="stamm-neu">
               <input type="text" name="name" value="<%= p.name %>" required aria-label="Name">
               <input type="text" name="betrieb" value="<%= p.betrieb || '' %>" placeholder="Betrieb (optional)" aria-label="Betrieb">
+              <label class="inline-label" title="Für Prüflinge, deren schriftliche Prüfung als bestanden gilt, die Punkte aber nicht bekannt sind (z.B. aus einer älteren Prüfung). Statt Punkten wird nur „bestanden“ angezeigt.">
+                <input type="checkbox" name="schriftlich_ohne_punkte" value="1" <%= p.schriftlich_ohne_punkte ? 'checked' : '' %>>
+                Schriftlich bestanden, Punkte unbekannt
+              </label>
               <button type="submit" class="btn btn-primary btn-klein">Speichern</button>
             </form>
           </details>

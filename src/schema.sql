@@ -66,7 +66,13 @@ CREATE TABLE IF NOT EXISTS pruefling (
   -- Wiederholer: Verweis auf den Ursprungs-Prüfling im Vortermin. Bestandene
   -- Teile (schriftliche Bereiche >=50, Fachgespräch >=50) werden von dort
   -- referenziert und nicht erneut geprüft; NULL = kein Wiederholer.
-  wiederholt_von INTEGER REFERENCES pruefling(id) ON DELETE SET NULL
+  wiederholt_von INTEGER REFERENCES pruefling(id) ON DELETE SET NULL,
+  -- Schriftliche Prüfung als bestanden übernommen, Punkte unbekannt (z.B. aus
+  -- einer älteren Prüfung, die nicht im Tool ist). Intern stehen Platzhalter-
+  -- punkte im finalen Bogen, damit die Bestehenslogik greift; angezeigt wird
+  -- statt der Punkte nur "bestanden". Gilt auch für Wiederholer, die von
+  -- diesem Prüfling übernehmen.
+  schriftlich_ohne_punkte INTEGER NOT NULL DEFAULT 0
 );
 
 -- Schriftliche Prüfung als feste Tabelle (Auswertungsbogen).

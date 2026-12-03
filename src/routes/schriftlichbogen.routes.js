@@ -22,7 +22,7 @@ const {
   berechneSchriftlichGesamt,
   mepTextVon,
 } = require('../lib/schriftlich-scoring');
-const { finaleTeilpunkteVon } = require('../lib/termin-ergebnisse');
+const { finaleTeilpunkteVon, schriftlichOhnePunkte } = require('../lib/termin-ergebnisse');
 
 const { terminBySlug, bereicheFuer } = require('../lib/pruefung');
 
@@ -239,6 +239,12 @@ router.get('/pruefung/:slug/schriftlich', requireAuth, ladeTermin, (req, res) =>
   // Aufgaben-Rohpunkte kommen aus dem Vortermin-Bogen zur Anzeige.
   const uebernommeneBereiche = ladeUebernommeneBereiche(db, pruefliche);
   const uebernommeneFelder = ladeUebernommeneFelder(db, pruefliche);
+  // Prüflinge, deren schriftliche Punkte unbekannt sind (nur "bestanden" zeigen).
+  const ohnePunkte = new Set(
+    pruefliche
+      .filter((p) => schriftlichOhnePunkte(db, p))
+      .map((p) => p.id)
+  );
   const ergebnisse = new Map();
   for (const p of pruefliche) {
     ergebnisse.set(
@@ -265,6 +271,7 @@ router.get('/pruefung/:slug/schriftlich', requireAuth, ladeTermin, (req, res) =>
     ergebnisse,
     uebernommeneBereiche,
     uebernommeneFelder,
+    ohnePunkte,
     fremdWerte,
     bereiche: bereicheFuer(termin.art),
     aktiverBereich: 'schriftlich',

@@ -57,6 +57,10 @@ function migriere(db) {
   if (!prSpalten.includes('wiederholt_von')) {
     db.exec('ALTER TABLE pruefling ADD COLUMN wiederholt_von INTEGER REFERENCES pruefling(id) ON DELETE SET NULL');
   }
+  // Schriftlich bestanden ohne bekannte Punkte (siehe schema.sql).
+  if (!prSpalten.includes('schriftlich_ohne_punkte')) {
+    db.exec('ALTER TABLE pruefling ADD COLUMN schriftlich_ohne_punkte INTEGER NOT NULL DEFAULT 0');
+  }
 
   // schriftlich_punkt prüfer-getrennt machen: alte Zeilen (gemeinsamer Bogen)
   // werden zum finalen Bogen (pruefer_id = NULL). Nur nötig, solange die

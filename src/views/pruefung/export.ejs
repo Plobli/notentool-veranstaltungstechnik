@@ -55,6 +55,9 @@
         Punkte je Prüfungsbereich (0–100). Rot: unter 50 Punkten.
         W: Wiederholer bzw. aus dem Vortermin übernommener Bereich.
         MEp: Mündliche Ergänzungsprüfung (schriftliches Ergebnis und mündliche Ergänzung im Verhältnis 2:1).
+        <% if (a.zeilen.some(z => z.schriftlichOhnePunkte)) { %>
+          „bestanden“ ohne Punkte: schriftliche Prüfung aus einer älteren Prüfung als bestanden übernommen, Punkte nicht bekannt.
+        <% } %>
       </p>
     </section>
   <% }) %>

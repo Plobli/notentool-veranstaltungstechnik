@@ -22,6 +22,8 @@
     // Rohpunkte einer einzelnen Aufgabe aus dem übernommenen Vortermin-Bogen
     // (für die Anzeige in den gesperrten Feldern). '' wenn kein Wert.
     function uebernommenerFeldwert(prueflingId, tgKey, feld) {
+      // Punkte unbekannt: Platzhalterwerte nicht anzeigen.
+      if (ohnePunkte.has(prueflingId)) return '';
       const tgMap = uebernommeneFelder.get(prueflingId);
       if (!tgMap || !tgMap[tgKey]) return '';
       const e = tgMap[tgKey].get(feld);
@@ -176,7 +178,7 @@
                     <td class="tg-ergebnis punkte-status uebernommen"
                       data-tg="<%= tg.key %>" data-pruefling="<%= p.id %>"
                       title="Aus dem Vortermin übernommen – bereits bestanden, wird nicht erneut geprüft">
-                      <%= uebernommen %> <span class="uebernommen-badge" aria-label="Wiederholer – übernommen">W</span>
+                      <%= ohnePunkte.has(p.id) ? 'bestanden' : uebernommen %> <span class="uebernommen-badge" aria-label="Wiederholer – übernommen">W</span>
                     </td>
                   <% } else { %>
                     <td class="tg-ergebnis punkte-status <%= bereich.bestanden ? 'bestanden' : 'durchgefallen' %>"
@@ -204,7 +206,7 @@
                    const erg = ergebnisse.get(p.id); %>
                 <td class="gesamt-ergebnis punkte-status <%= erg.bestanden ? 'bestanden' : 'durchgefallen' %>"
                   data-pruefling="<%= p.id %>">
-                  <%= erg.gesamt %>
+                  <%= ohnePunkte.has(p.id) ? 'bestanden' : erg.gesamt %>
                 </td>
               <% }) %>
             </tr>

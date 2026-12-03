@@ -712,3 +712,10 @@ footer #autosave-status:empty { display: none; }
 .einzel-tabelle td[rowspan] { vertical-align: top; }
 .h2-zusatz { font-size: 0.8rem; font-weight: 500; color: var(--g-1000); margin-left: 0.4rem; }
 .ergebnis-unterzeile { margin: 0.25rem 0 0; }
+.wert-ohne-punkte { font-size: 0.75rem; font-weight: 600; color: var(--green); }
+
+/* Sofort-Tooltips (tooltip.js). */
+.tooltip-blase { position: absolute; z-index: 1000; max-width: 22rem; pointer-events: none;
+  padding: 6px 10px; border-radius: var(--radius-sm); background: var(--g-1100); color: var(--g-100);
+  font-size: 0.75rem; line-height: 1.35; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+.tooltip-blase[hidden] { display: none; }

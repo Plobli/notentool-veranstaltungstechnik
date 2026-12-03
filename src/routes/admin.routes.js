@@ -119,7 +119,7 @@ router.post('/admin/termine/:id/pruefling', requireAuth, (req, res) => {
   res.redirect(`/admin/termine/${req.params.id}`);
 });
 
-// Prüfling umbenennen (Name und Betrieb). Bewertungen hängen an der ID und
+// Prüfling bearbeiten (Name, Betrieb, "schriftlich ohne Punkte"). Bewertungen hängen an der ID und
 // bleiben unberührt.
 router.post('/admin/termine/:id/pruefling/:prueflingId/umbenennen', requireAuth, (req, res) => {
   const db = getDb();
@@ -130,7 +130,9 @@ router.post('/admin/termine/:id/pruefling/:prueflingId/umbenennen', requireAuth,
   const name = (req.body.name || '').trim();
   const betrieb = (req.body.betrieb || '').trim();
   if (name) {
-    db.prepare('UPDATE pruefling SET name = ?, betrieb = ? WHERE id = ?').run(name, betrieb || null, pruefling.id);
+    const ohnePunkte = req.body.schriftlich_ohne_punkte === '1' ? 1 : 0;
+    db.prepare('UPDATE pruefling SET name = ?, betrieb = ?, schriftlich_ohne_punkte = ? WHERE id = ?')
+      .run(name, betrieb || null, ohnePunkte, pruefling.id);
   }
   res.redirect(`/admin/termine/${req.params.id}`);
 });
