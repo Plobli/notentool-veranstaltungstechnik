@@ -13,6 +13,14 @@
           <span class="admin-karte-titel"><%= p.name %></span>
           <% if (p.betrieb) { %><span class="pruefer-meta"><%= p.betrieb %></span><% } %>
           <% if (p.wiederholt_von) { %><span class="rolle-badge rolle-pruefer" title="Wiederholer aus einem Vortermin">Wiederholer</span><% } %>
+          <details class="admin-inline-form pruefling-umbenennen">
+            <summary class="btn btn-klein">Umbenennen</summary>
+            <form method="post" action="/admin/termine/<%= termin.id %>/pruefling/<%= p.id %>/umbenennen" class="stamm-neu">
+              <input type="text" name="name" value="<%= p.name %>" required aria-label="Name">
+              <input type="text" name="betrieb" value="<%= p.betrieb || '' %>" placeholder="Betrieb (optional)" aria-label="Betrieb">
+              <button type="submit" class="btn btn-primary btn-klein">Speichern</button>
+            </form>
+          </details>
           <% if (p.hatErgebnisse) { %>
             <span class="pruefer-meta admin-inline-form" title="Prüfling hat bereits Bewertungen – Löschen gesperrt">hat Bewertungen</span>
           <% } else { %>
@@ -37,6 +45,14 @@
       <a class="btn btn-klein" href="/admin/termine/<%= termin.id %>/import">Wiederholer aus Vortermin importieren</a>
     </p>
   <% } %>
+</section>
+
+<section class="admin-block">
+  <h2>Prüfung umbenennen</h2>
+  <form method="post" action="/admin/termine/<%= termin.id %>/umbenennen" class="stamm-neu">
+    <input type="text" name="name" value="<%= termin.name %>" required>
+    <button type="submit" class="btn btn-primary">Umbenennen</button>
+  </form>
 </section>
 
 <section class="admin-block">

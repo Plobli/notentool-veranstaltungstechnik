@@ -16,6 +16,7 @@
         <p class="termin-karte-leer">Noch keine Prüflinge.</p>
       <% } else if (istAbschluss) { %>
         <div class="termin-fortschritt" style="--fortschritt: <%= f.prozent %>%" title="<%= f.prozent %> % der schriftlichen Bögen finalisiert">
+          <span class="termin-fortschritt-leiste"><span class="termin-fortschritt-balken"></span></span>
           <span class="termin-fortschritt-text"><%= f.prozent %> %</span>
         </div>
 

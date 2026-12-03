@@ -435,10 +435,12 @@ table.fg-gesamt-tabelle .fg-status { white-space: normal; text-align: right; }
 
 .termin-fortschritt { position: relative; display: flex; align-items: center; gap: var(--space-3);
   margin: var(--space-4) 0 var(--space-3); }
-.termin-fortschritt::before { content: ''; flex: 1; height: 6px;
-  background: var(--g-400); border-radius: 999px;
-  background-image: linear-gradient(var(--g-1200), var(--g-1200)); background-repeat: no-repeat;
-  background-size: var(--fortschritt, 0%) 100%; transition: background-size 0.3s ease; }
+.termin-fortschritt-leiste { flex: 1; height: 6px; border-radius: 999px; overflow: hidden;
+  background: var(--g-400); }
+/* Füllung als eigenes Element in Akzentfarbe (statt Verlaufs-Hintergrundbild):
+   bleibt auch in vom Browser erzwungenen Dark-Modi sichtbar. */
+.termin-fortschritt-balken { display: block; height: 100%; width: var(--fortschritt, 0%);
+  background-color: var(--blue); border-radius: 999px; transition: width 0.3s ease; }
 .termin-fortschritt-text { font-size: 0.75rem; font-weight: 600; color: var(--g-1200);
   font-variant-numeric: tabular-nums; min-width: 2.5rem; text-align: right; }
 
@@ -686,3 +688,10 @@ footer #autosave-status:empty { display: none; }
   margin-left: auto;
 }
 .hinweise-schalter-label input { cursor: pointer; }
+
+/* Prüfling umbenennen: aufklappbares Formular in der Prüflingskarte. */
+.pruefling-umbenennen > summary { list-style: none; cursor: pointer; }
+.pruefling-umbenennen > summary::-webkit-details-marker { display: none; }
+.pruefling-umbenennen[open] { flex-basis: 100%; }
+.pruefling-umbenennen form { margin-top: var(--space-2); }
+.admin-karte .pruefling-umbenennen + .admin-inline-form { margin-left: 0; }

@@ -119,6 +119,22 @@ router.post('/admin/termine/:id/pruefling', requireAuth, (req, res) => {
   res.redirect(`/admin/termine/${req.params.id}`);
 });
 
+// Prüfling umbenennen (Name und Betrieb). Bewertungen hängen an der ID und
+// bleiben unberührt.
+router.post('/admin/termine/:id/pruefling/:prueflingId/umbenennen', requireAuth, (req, res) => {
+  const db = getDb();
+  const pruefling = db
+    .prepare('SELECT id FROM pruefling WHERE id = ? AND pruefungstermin_id = ?')
+    .get(req.params.prueflingId, req.params.id);
+  if (!pruefling) return res.status(404).send('Prüfling nicht gefunden.');
+  const name = (req.body.name || '').trim();
+  const betrieb = (req.body.betrieb || '').trim();
+  if (name) {
+    db.prepare('UPDATE pruefling SET name = ?, betrieb = ? WHERE id = ?').run(name, betrieb || null, pruefling.id);
+  }
+  res.redirect(`/admin/termine/${req.params.id}`);
+});
+
 // Prüfling löschen – nur, solange er keine Bewertungen hat (verhindert
 // versehentlichen Verlust erfasster Ergebnisse).
 router.post('/admin/termine/:id/pruefling/:prueflingId/loeschen', requireAuth, (req, res) => {
@@ -132,6 +148,22 @@ router.post('/admin/termine/:id/pruefling/:prueflingId/loeschen', requireAuth, (
   }
   db.prepare('DELETE FROM pruefling WHERE id = ?').run(pruefling.id);
   res.redirect(`/admin/termine/${req.params.id}`);
+});
+
+// Prüfung umbenennen (alle angemeldeten Nutzer). Der URL-Slug wird an den
+// neuen Namen angepasst, damit er nicht auf den alten Namen verweist.
+router.post('/admin/termine/:id/umbenennen', requireAuth, (req, res) => {
+  const db = getDb();
+  const termin = db.prepare('SELECT * FROM pruefungstermin WHERE id = ?').get(req.params.id);
+  if (!termin) return res.status(404).send('Prüfungstermin nicht gefunden.');
+  const name = (req.body.name || '').trim();
+  if (!name || name === termin.name) return res.redirect(`/admin/termine/${termin.id}`);
+  const vergebene = new Set(
+    db.prepare('SELECT slug FROM pruefungstermin WHERE slug IS NOT NULL AND id != ?').all(termin.id).map((r) => r.slug)
+  );
+  const slug = eindeutigerSlug(slugify(name), vergebene);
+  db.prepare('UPDATE pruefungstermin SET name = ?, slug = ? WHERE id = ?').run(name, slug, termin.id);
+  res.redirect(`/admin/termine/${termin.id}`);
 });
 
 // Prüfung komplett löschen (alle angemeldeten Nutzer). Alle Prüflinge und Bewertungen des
