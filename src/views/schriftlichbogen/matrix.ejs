@@ -81,6 +81,17 @@
     </p>
   <% } %>
 
+  <section class="einstellungen">
+    <form method="post" action="/pruefung/<%= termin.slug %>/einstellungen/einsicht">
+      <input type="hidden" name="einsicht_fremd" value="<%= termin.einsicht_fremd ? '0' : '1' %>">
+      <label class="toggle-label">
+        Prüfer sehen fremde Einzelbewertungen —
+        <strong><%= termin.einsicht_fremd ? 'an' : 'aus' %></strong>
+      </label>
+      <button type="submit" class="btn btn-klein"><%= termin.einsicht_fremd ? 'Ausschalten' : 'Einschalten' %></button>
+    </form>
+  </section>
+
   <div id="bogen-form" data-modus="matrix" data-termin-slug="<%= termin.slug %>">
     <div class="bogen-wrap">
 
@@ -258,17 +269,6 @@
 
     <p class="hinweis erklaerung">Bei WISO wird genau eine Aufgabe gestrichen (✗). Ohne Auswahl fällt automatisch U6 weg.</p>
   </div>
-
-  <section class="einstellungen">
-    <form method="post" action="/pruefung/<%= termin.slug %>/einstellungen/einsicht">
-      <input type="hidden" name="einsicht_fremd" value="<%= termin.einsicht_fremd ? '0' : '1' %>">
-      <label class="toggle-label">
-        Prüfer sehen fremde Einzelbewertungen —
-        <strong><%= termin.einsicht_fremd ? 'an' : 'aus' %></strong>
-      </label>
-      <button type="submit" class="btn btn-klein"><%= termin.einsicht_fremd ? 'Ausschalten' : 'Einschalten' %></button>
-    </form>
-  </section>
 
   <script src="/schriftlich-calc.js"></script>
 <% } %>
