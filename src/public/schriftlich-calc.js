@@ -47,6 +47,13 @@
         cell.textContent = erg.punkte;
         statusKlassen(cell, erg.bestanden);
       }
+      // Rohpunkte (ohne Divisor/Faktor) – übernommene Bereiche ausgenommen.
+      const roh = root.querySelector(
+        `.tg-roh[data-tg="${tgKey}"][data-pruefling="${prueflingId}"]`
+      );
+      if (roh && !roh.classList.contains('zelle-uebernommen') && erg.summe !== undefined) {
+        roh.textContent = erg.summe;
+      }
       // WISO-Durchstreichung an die Server-Wahrheit angleichen.
       if (erg.gestrichenesFeld !== undefined && erg.gestrichenesFeld !== null) {
         aktualisiereStreichungAnzeige(prueflingId, tgKey, erg.gestrichenesFeld);

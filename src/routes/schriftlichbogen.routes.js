@@ -21,6 +21,8 @@ const {
   berechneTeilgebiet,
   berechneSchriftlichGesamt,
   mepTextVon,
+  rechenwegFuer,
+  rechenwegText,
 } = require('../lib/schriftlich-scoring');
 const { finaleTeilpunkteVon, schriftlichOhnePunkte } = require('../lib/termin-ergebnisse');
 
@@ -75,6 +77,14 @@ function ladeFelderMap(anzahlMap) {
       : t.felder;
   }
   return felder;
+}
+
+// Lesbare Formel je Teilgebiet ("Rohpunkte ÷ 1,1") für die Beschriftung der
+// Punkte-Zeile – mit der effektiven Fragenanzahl des Termins.
+function ladeRechenwege(anzahlMap) {
+  const out = {};
+  for (const t of TEILGEBIETE) out[t.key] = rechenwegText(rechenwegFuer(t.key, anzahlMap[t.key]));
+  return out;
 }
 
 // Lädt den Bogen EINES Prüfers (prueferId gesetzt) oder den finalen Bogen
@@ -245,6 +255,18 @@ router.get('/pruefung/:slug/schriftlich', requireAuth, ladeTermin, (req, res) =>
       .filter((p) => schriftlichOhnePunkte(db, p))
       .map((p) => p.id)
   );
+  // Rohpunkte der übernommenen Bereiche aus dem Vortermin-Bogen (Anzeige).
+  // pruefling_id -> { [teilgebiet]: summe }
+  const uebernommeneRoh = new Map();
+  for (const [pid, bereicheU] of uebernommeneBereiche) {
+    if (ohnePunkte.has(pid)) continue;
+    const vorFelder = uebernommeneFelder.get(pid) || {};
+    const roh = {};
+    for (const key of Object.keys(bereicheU)) {
+      roh[key] = berechneTeilgebiet(key, vorFelder[key] || new Map(), anzahlMap[key]).summe;
+    }
+    uebernommeneRoh.set(pid, roh);
+  }
   const ergebnisse = new Map();
   for (const p of pruefliche) {
     ergebnisse.set(
@@ -266,11 +288,13 @@ router.get('/pruefung/:slug/schriftlich', requireAuth, ladeTermin, (req, res) =>
     teilgebiete: TEILGEBIETE,
     anzahlMap,
     felderMap,
+    rechenwege: ladeRechenwege(anzahlMap),
     pruefliche,
     daten: byPruefling,
     ergebnisse,
     uebernommeneBereiche,
     uebernommeneFelder,
+    uebernommeneRoh,
     ohnePunkte,
     anzahlGesperrt: gesperrteAnzahlBereiche(db, termin.id),
     fremdWerte,
@@ -422,6 +446,7 @@ router.post('/pruefung/:slug/schriftlich/feld', requireAuth, ladeTermin, express
         k,
         {
           punkte: v.punkte,
+          summe: v.summe,
           gestrichenesFeld: v.gestrichenesFeld,
           bestanden: ergebnis.bereiche[k].bestanden,
         },

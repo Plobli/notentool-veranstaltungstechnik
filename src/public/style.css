@@ -148,6 +148,11 @@ table.bogen tr:last-child td { border-bottom: none; }
 table.bogen td:first-child { border-left: none; }
 table.bogen td:last-child { border-right: none; }
 table.bogen .ergebnis-zeile td.feld-name { font-weight: 600; color: var(--g-1200); }
+/* Rohpunkte (ohne Divisor/Faktor) und Rechenweg zur Punkte-Zeile. */
+table.bogen .roh-zeile td { color: var(--g-1000); font-variant-numeric: tabular-nums; }
+table.bogen .roh-zeile td.feld-name { font-style: italic; }
+table.bogen .feld-name .rechenweg { display: block; white-space: normal; font-weight: 400;
+  font-size: 0.6875rem; color: var(--g-1000); }
 table.bogen .gesamt-zeile td.feld-name,
 table.bogen .gesamt-status-zeile td.feld-name { font-weight: 600; color: var(--g-1200); }
 

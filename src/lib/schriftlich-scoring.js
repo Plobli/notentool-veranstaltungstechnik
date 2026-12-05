@@ -30,6 +30,42 @@ function ermittleStreichung(teilgebiet, felderMap) {
   return teilgebiet.felder[teilgebiet.felder.length - 1];
 }
 
+// Ermittelt den Rechenweg (Divisor bzw. Faktor) eines Teilgebiets – exakt so,
+// wie berechneTeilgebiet() rechnet. Dient der Anzeige ("Rohpunkte ÷ 1,1") und
+// der clientseitigen Live-Berechnung, damit es nur eine Wahrheit gibt.
+// Rückgabe: { art: 'wiso', gebundenDivisor, uFaktor }
+//         | { art: 'divisor', wert } | { art: 'faktor', wert }
+function rechenwegFuer(key, anzahl) {
+  const tg = TEILGEBIET_BY_KEY.get(key);
+  if (!tg) throw new Error(`Unbekanntes Teilgebiet: ${key}`);
+  if (tg.gebunden) {
+    return { art: 'wiso', gebundenDivisor: tg.gebundenDivisor, uFaktor: tg.uFaktor };
+  }
+  const konfigurierbar =
+    KONFIGURIERBARE_TEILGEBIETE.includes(key) && Number.isFinite(anzahl) && anzahl >= 1;
+  if (konfigurierbar) {
+    // Normierung auf 100: divisor = anzahl * 10 / 100.
+    return { art: 'divisor', wert: (anzahl * 10) / 100 };
+  }
+  if (tg.divisor) return { art: 'divisor', wert: tg.divisor };
+  return { art: 'faktor', wert: tg.faktor ?? 1 };
+}
+
+// Zahl im deutschen Format (Dezimalkomma), auf max. 3 Nachkommastellen.
+function zahlDe(n) {
+  return String(Math.round(n * 1000) / 1000).replace('.', ',');
+}
+
+// Lesbare Formel zum Rechenweg, z. B. "Rohpunkte ÷ 1,1" oder
+// "Gebunden ÷ 0,375 + Rohpunkte U × 1,2".
+function rechenwegText(rw) {
+  if (rw.art === 'wiso') {
+    return `Gebunden ÷ ${zahlDe(rw.gebundenDivisor)} + Rohpunkte U × ${zahlDe(rw.uFaktor)}`;
+  }
+  if (rw.art === 'divisor') return `Rohpunkte ÷ ${zahlDe(rw.wert)}`;
+  return `Rohpunkte × ${zahlDe(rw.wert)}`;
+}
+
 // Berechnet Summe und Endpunkte eines Teilgebiets.
 // felderMap: Map<feldKey, { punkte, gestrichen }>
 // anzahl: optionale Fragenanzahl für konfigurierbare Teilgebiete
@@ -55,24 +91,23 @@ function berechneTeilgebiet(key, felderMap, anzahl) {
     summe += zahl(felderMap.get(feld));
   }
 
+  const rechenweg = rechenwegFuer(key, konfigurierbar ? anzahl : undefined);
   let punkte;
-  if (tg.gebunden) {
+  let gebundenRoh = null;
+  if (rechenweg.art === 'wiso') {
     // WISO: Gebunden-Teil und Unterpunkt-Teil getrennt runden und addieren.
-    const gebundenRoh = zahl(felderMap.get('gebunden'));
-    const gebundenTeilpunkte = Math.round(gebundenRoh / tg.gebundenDivisor);
-    const uTeilpunkte = Math.round(summe * tg.uFaktor);
+    gebundenRoh = zahl(felderMap.get('gebunden'));
+    const gebundenTeilpunkte = Math.round(gebundenRoh / rechenweg.gebundenDivisor);
+    const uTeilpunkte = Math.round(summe * rechenweg.uFaktor);
     punkte = gebundenTeilpunkte + uTeilpunkte;
-  } else if (konfigurierbar) {
-    // Normierung auf 100: divisor = anzahl * 10 / 100.
-    const divisor = (anzahl * 10) / 100;
-    punkte = Math.round(summe / divisor);
-  } else if (tg.divisor) {
-    punkte = Math.round(summe / tg.divisor);
+  } else if (rechenweg.art === 'divisor') {
+    punkte = Math.round(summe / rechenweg.wert);
   } else {
-    punkte = Math.round(summe * (tg.faktor ?? 1));
+    punkte = Math.round(summe * rechenweg.wert);
   }
 
-  return { summe, punkte, gestrichenesFeld };
+  // summe = Rohpunkte der (nicht gestrichenen) Unterpunkte, ohne Divisor/Faktor.
+  return { summe, gebundenRoh, punkte, gestrichenesFeld, rechenweg };
 }
 
 // Berechnet alle vier Teilgebiete eines Prüflings und die (informative) Summe.
@@ -308,6 +343,9 @@ function mepTextVon(mepDetails) {
 
 module.exports = {
   mepTextVon,
+  rechenwegFuer,
+  rechenwegText,
+  zahlDe,
   berechneTeilgebiet,
   berechneSchriftlich,
   berechneSchriftlichGesamt,

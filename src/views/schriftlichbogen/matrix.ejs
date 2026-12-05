@@ -203,8 +203,22 @@
                 </tr>
               <% }) %>
 
+              <tr class="roh-zeile" data-tg="<%= tg.key %>">
+                <td class="feld-name" title="Summe der eingetragenen Punkte ohne Divisor/Faktor<%= tg.streichung ? ' (gestrichene Aufgabe nicht mitgezählt, Gebunden separat)' : '' %>">
+                  <%= tg.gebunden ? 'Rohpunkte U' : 'Rohpunkte' %>
+                </td>
+                <% pruefliche.forEach(p => {
+                     const uebernommen = uebernommenePunkte(p.id, tg.key) !== null;
+                     const rohU = uebernommen ? (uebernommeneRoh.get(p.id) || {})[tg.key] : undefined; %>
+                  <td class="tg-roh <%= uebernommen ? 'zelle-uebernommen' : '' %>"
+                    data-tg="<%= tg.key %>" data-pruefling="<%= p.id %>">
+                    <%= uebernommen ? (rohU !== undefined ? rohU : '') : ergebnisse.get(p.id).teilgebiete[tg.key].summe %>
+                  </td>
+                <% }) %>
+              </tr>
+
               <tr class="ergebnis-zeile" data-tg="<%= tg.key %>">
-                <td class="feld-name">Punkte</td>
+                <td class="feld-name">Punkte <span class="rechenweg">= <%= rechenwege[tg.key] %></span></td>
                 <% pruefliche.forEach(p => {
                      const erg = ergebnisse.get(p.id);
                      const bereich = erg.bereiche[tg.key];
