@@ -22,7 +22,7 @@
   if (!strukturEl) return;
   const S = JSON.parse(strukturEl.textContent);
   // S = { teilgebiete: [{key,gebunden,gebundenDivisor,gebundenMax,uFaktor,
-  //        divisor,faktor,gewicht,sperrfach,streichung,felder:[...]}],
+  //        divisor,faktor,rechenweg,gewicht,sperrfach,streichung,felder:[...]}],
   //        bestehen: 50, ungenuegend: 30 }
   const tgByKey = {};
   S.teilgebiete.forEach((t) => (tgByKey[t.key] = t));
@@ -76,13 +76,16 @@
       if (feld === streich) continue;
       summe += feldWert(tg.key, feld);
     }
-    if (tg.gebunden) {
-      const gebundenTeil = Math.round(feldWert(tg.key, 'gebunden') / tg.gebundenDivisor);
-      const uTeil = Math.round(summe * tg.uFaktor);
+    // tg.rechenweg kommt vom Server (rechenwegFuer) und berücksichtigt die
+    // konfigurierte Fragenanzahl – nicht die statischen Default-Divisoren.
+    const rw = tg.rechenweg;
+    if (rw.art === 'wiso') {
+      const gebundenTeil = Math.round(feldWert(tg.key, 'gebunden') / rw.gebundenDivisor);
+      const uTeil = Math.round(summe * rw.uFaktor);
       return gebundenTeil + uTeil;
     }
-    if (tg.divisor) return Math.round(summe / tg.divisor);
-    return Math.round(summe * (tg.faktor != null ? tg.faktor : 1));
+    if (rw.art === 'divisor') return Math.round(summe / rw.wert);
+    return Math.round(summe * rw.wert);
   }
 
   // Gewichtetes Gesamt + Bestehen (wie pruefeBestehen()).

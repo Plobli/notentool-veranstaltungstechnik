@@ -640,6 +640,8 @@ router.get('/pruefung/:slug/schriftlich/final', requireAuth, ladeTermin, (req, r
       uFaktor: t.uFaktor,
       divisor: t.divisor,
       faktor: t.faktor,
+      // Effektiver Rechenweg (berücksichtigt die konfigurierte Fragenanzahl).
+      rechenweg: rechenwegFuer(t.key, anzahlMap[t.key]),
       felder: felderMap[t.key],
     })),
   };
