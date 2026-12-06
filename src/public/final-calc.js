@@ -215,8 +215,10 @@
       // finale Status-Zelle inkl. MEP-Möglichkeit auf den Server-Stand bringen.
       mepAnwenden(await res.json());
       zeigeStatus('Gespeichert.');
+      return true;
     } catch (err) {
       zeigeStatus('Nicht gespeichert – bitte erneut versuchen.', true);
+      return false;
     }
   }
 
@@ -224,6 +226,9 @@
   function bestaetige(inp) {
     inp.classList.remove('feld-vorschlag');
     inp.removeAttribute('data-vorschlag');
+    const td = inp.closest('td');
+    const ok = td && td.querySelector('.vorschlag-ok');
+    if (ok) ok.remove();
   }
 
   // --- Ereignisse ---
@@ -231,7 +236,7 @@
   // Klick irgendwo in die Punkt-Zelle fokussiert das Eingabefeld – außer der
   // Klick galt dem Streich-Button (✗).
   root.addEventListener('click', (ev) => {
-    if (ev.target.closest('.strich-btn')) return;
+    if (ev.target.closest('.strich-btn') || ev.target.closest('.vorschlag-ok')) return;
     const zelle = ev.target.closest('td.feld-zelle');
     if (!zelle) return;
     const inp = zelle.querySelector('.feld-input');
@@ -271,11 +276,17 @@
     liveAktualisieren();
   });
 
+  // Enter: speichern. In einem noch unveränderten Vorschlagsfeld bestätigt
+  // Enter genau diesen einen Vorschlag (wie der Haken).
   root.addEventListener('keydown', (ev) => {
     const inp = ev.target;
     if (ev.key !== 'Enter') return;
     if (!inp.classList || !inp.classList.contains('feld-input')) return;
     ev.preventDefault();
+    if (inp.hasAttribute('data-vorschlag')) {
+      akzeptiere(inp);
+      return;
+    }
     inp.blur();
   });
 
@@ -286,6 +297,46 @@
     speichere({ prueflingId, teilgebiet: 'wiso', feld: radio.value, streichung: true });
     liveAktualisieren();
   });
+
+  // --- Vorschlag einer Zeile übernehmen (✓) ---
+
+  // Speichert den angezeigten Vorschlag eines Feldes als finalen Wert. Bei
+  // Fehler bleibt das Feld als Vorschlag markiert, der Haken bleibt.
+  async function akzeptiere(inp) {
+    const btn = inp.closest('td').querySelector('.vorschlag-ok');
+    if (btn) btn.disabled = true;
+    const ok = await speichere({
+      prueflingId,
+      teilgebiet: inp.dataset.tg,
+      feld: inp.dataset.feld,
+      punkte: inp.value,
+    });
+    if (ok) bestaetige(inp);
+    else if (btn) btn.disabled = false;
+  }
+
+  root.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.vorschlag-ok');
+    if (!btn) return;
+    const inp = btn.closest('td').querySelector('.feld-input');
+    if (inp && !inp.disabled) akzeptiere(inp);
+  });
+
+  // Finalisieren mit noch nicht übernommenen Vorschlägen verhindern: diese
+  // Felder wären im finalen Bogen sonst leer. Zum ersten offenen Feld springen.
+  const finalForm = document.querySelector('form.final-aktion');
+  if (finalForm && finalForm.querySelector('.final-abschliessen')) {
+    finalForm.addEventListener('submit', (ev) => {
+      const offen = [...root.querySelectorAll('.feld-input[data-vorschlag]')].filter((i) => !i.disabled);
+      if (!offen.length) return;
+      ev.preventDefault();
+      window.alert(
+        `${offen.length} vorausgefüllte Werte sind noch nicht übernommen. ` +
+        'Bitte mit ✓ übernehmen oder überschreiben, dann finalisieren.'
+      );
+      offen[0].focus();
+    });
+  }
 
   // Erststand berechnen (inkl. Vorschläge).
   liveAktualisieren();

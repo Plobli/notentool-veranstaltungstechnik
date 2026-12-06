@@ -4,6 +4,7 @@ const { requireAuth } = require('../middleware');
 const { ART_LABEL, bereicheFuer, terminBySlug } = require('../lib/pruefung');
 const { ladeTerminErgebnisse, ladeEinzelbewertungen } = require('../lib/termin-ergebnisse');
 const { TEILGEBIETE } = require('../lib/schriftlich-struktur');
+const { baueNiederschrift } = require('../lib/niederschrift');
 
 const router = express.Router();
 
@@ -64,6 +65,27 @@ router.get('/export', requireAuth, (req, res) => {
     zurueck: '/',
     abschnitte: termine.map((t) => exportAbschnitt(db, t)),
     stand: exportStand(),
+  });
+});
+
+// Berechnung für die IHK-Niederschrift der Abschlussprüfung (Punkte, MEp,
+// Erg.1–3, Gesamt, Note) je Prüfling, zum Übertragen auf den Papierbogen.
+// ?p=<id> zeigt nur diesen Prüfling, sonst alle des Termins.
+router.get('/pruefung/:slug/niederschrift', requireAuth, ladeTermin, (req, res) => {
+  const db = getDb();
+  const termin = req.termin;
+  if (termin.art !== 'abschluss') return res.status(404).send('Nur für Abschlussprüfungen.');
+  const nurId = Number(req.query.p) || null;
+  const zeilen = ladeTerminErgebnisse(db, termin.id).filter((z) => !nurId || z.pruefling.id === nurId);
+  if (nurId && !zeilen.length) return res.status(404).send('Prüfling nicht gefunden.');
+  res.render('pruefung/niederschrift', {
+    layout: false,
+    termin,
+    zurueck: `/pruefung/${termin.slug}`,
+    seiten: zeilen.map((z) => ({
+      pruefling: z.pruefling,
+      ...baueNiederschrift(z),
+    })),
   });
 });
 

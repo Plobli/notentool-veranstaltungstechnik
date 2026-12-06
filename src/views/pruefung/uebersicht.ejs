@@ -22,7 +22,13 @@
     <p class="hinweis ergebnis-unterzeile">Schriftlich: finaler Bogen aus der Finalisierung – bis dahin „unbewertet“.
       Die Bewertungen der einzelnen Prüfer stehen unten unter „Einzelbewertungen“.</p>
   </div>
-  <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>/export" target="_blank" rel="noopener">Als PDF exportieren</a>
+  <div class="ergebnis-aktionen">
+    <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>/export" target="_blank" rel="noopener">Als PDF exportieren</a>
+    <% if (termin.art === 'abschluss') { %>
+      <a class="btn btn-klein" href="/pruefung/<%= termin.slug %>/niederschrift" target="_blank" rel="noopener"
+         title="Berechnung für die IHK-Niederschrift je Prüfling">Niederschrift-Berechnung</a>
+    <% } %>
+  </div>
 </div>
 <%- include('../_ergebnis-tabelle', { zeilen }) %>
 

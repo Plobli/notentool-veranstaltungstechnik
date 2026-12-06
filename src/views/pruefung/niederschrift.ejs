@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Berechnung Niederschrift <%= termin.name %></title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    @page { size: A4 portrait; margin: 14mm 14mm 12mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; color: #000; margin: 0; padding: 24px; font-size: 10pt; }
+    .ns-aktionen { margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ns-aktionen .hinweis { margin: 0; }
+    .ns-seite { max-width: 182mm; margin: 0 auto; break-inside: avoid; }
+    .ns-seite + .ns-seite { margin-top: 28px; }
+    .ns-name { font-size: 11pt; margin: 0 0 6px; }
+
+    table.ns { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+    table.ns th, table.ns td { padding: 5px 3px; border: none; text-align: center; vertical-align: bottom; }
+    table.ns thead th { background: #c8c8c8; font-weight: 600; }
+    table.ns tbody tr:nth-child(even) td { background: #e2e2e2; }
+    table.ns td.ns-bereich, table.ns th.ns-bereich { text-align: left; vertical-align: top; width: 34%; font-size: 8.5pt; }
+    table.ns td.op { color: #333; width: 1.2em; padding: 5px 0; }
+    table.ns td.wert { min-width: 2.6em; border-bottom: 1px dotted #555; font-variant-numeric: tabular-nums; }
+    table.ns td.wert.leer { color: transparent; }
+    table.ns td.pfeil { color: #555; letter-spacing: -1px; }
+    table.ns td.ergebnis { font-weight: 600; }
+    table.ns td.b { font-weight: 700; width: 1.5em; }
+    table.ns tr.ns-gesamt td { background: #c8c8c8; font-weight: 600; }
+
+    @media print {
+      body { padding: 0; }
+      .ns-aktionen { display: none; }
+      .ns-seite { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+<%
+  // Wertzelle; leer bleibt die gepunktete Linie sichtbar.
+  function zelle(v, extra) {
+    const leer = v === null || v === undefined;
+    return `<td class="wert ${extra || ''}${leer ? ' leer' : ''}">${leer ? '&nbsp;' : v}</td>`;
+  }
+%>
+  <div class="ns-aktionen">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Drucken / Als PDF speichern</button>
+    <a class="btn btn-klein" href="<%= zurueck %>">← zurück</a>
+    <% if (seiten.length > 1) { %>
+      <span class="hinweis">Einzeln:
+        <% seiten.forEach((s, i) => { %><%= i ? ' · ' : '' %><a href="?p=<%= s.pruefling.id %>"><%= s.pruefling.name %></a><% }) %>
+      </span>
+    <% } %>
+  </div>
+
+  <% if (!seiten.length) { %><p>Keine Prüflinge in diesem Termin.</p><% } %>
+
+  <% seiten.forEach(s => { %>
+    <section class="ns-seite">
+      <h2 class="ns-name"><%= s.pruefling.name %></h2>
+
+      <table class="ns">
+        <thead>
+          <tr>
+            <th class="ns-bereich"></th>
+            <th>Punkte</th><th></th><th></th><th></th>
+            <th>MEpr</th><th></th>
+            <th>Erg.1</th><th></th><th></th><th></th>
+            <th>Erg.2</th><th></th><th></th><th></th>
+            <th>Erg.3</th>
+            <th colspan="2">Punkte/Note</th>
+            <th>B</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% s.zeilen.forEach(z => { %>
+            <tr>
+              <td class="ns-bereich"><%= z.name %></td>
+              <%- zelle(z.punkte) %>
+              <% if (z.ohneMep || (z.punkte !== null && z.mep === null)) { %>
+                <td class="pfeil" colspan="9">––––––––––––––––––&gt;</td>
+              <% } else { %>
+                <td class="op">×</td><td class="op">2</td><td class="op">+</td>
+                <%- zelle(z.mep) %>
+                <td class="op">=</td>
+                <%- zelle(z.erg1) %>
+                <td class="op">:</td><td class="op">3</td><td class="op">=</td>
+              <% } %>
+              <%- zelle(z.erg2) %>
+              <td class="op">×</td><td class="op"><%= z.gewicht %></td><td class="op">=</td>
+              <%- zelle(z.erg3) %>
+              <%- zelle(z.ohnePunkte ? 'best.' : z.erg2, 'ergebnis') %>
+              <%- zelle(z.note, 'ergebnis') %>
+              <td class="b"><%= z.bestanden ? 'X' : '' %></td>
+            </tr>
+          <% }) %>
+          <tr class="ns-gesamt">
+            <td class="ns-bereich">Gesamtergebnis</td>
+            <td colspan="14" style="text-align:right; font-weight:400">Summe Erg.3 &nbsp;→&nbsp; Summe : 100 = Punkte</td>
+            <%- zelle(s.summe) %>
+            <%- zelle(s.gesamt, 'ergebnis') %>
+            <%- zelle(s.gesamtNote, 'ergebnis') %>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  <% }) %>
+</body>
+</html>

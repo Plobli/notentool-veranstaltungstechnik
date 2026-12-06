@@ -727,3 +727,14 @@ footer #autosave-status:empty { display: none; }
   padding: 6px 10px; border-radius: var(--radius-sm); background: var(--g-1100); color: var(--g-100);
   font-size: 0.75rem; line-height: 1.35; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
 .tooltip-blase[hidden] { display: none; }
+.ergebnis-aktionen { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+/* Haken zum Übernehmen eines vorausgefüllten Werts (Finalisierung). */
+table.bogen td.feld-zelle .vorschlag-ok { position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; padding: 0; border: 1px solid #c9a227; border-radius: 999px;
+  background: #fff; color: #8a6d00; font-size: 0.85rem; line-height: 1; cursor: pointer; }
+table.bogen td.feld-zelle .vorschlag-ok:hover,
+table.bogen td.feld-zelle .vorschlag-ok:focus-visible { background: var(--green-light); color: var(--green); border-color: var(--green); }
+/* WISO: links sitzt schon der Streich-Button (✗) – Haken daneben. */
+table.bogen td.feld-zelle:has(.strich-btn) .vorschlag-ok { left: 32px; }
+table.bogen td.feld-zelle:has(.strich-btn):has(.vorschlag-ok) .feld-input { padding-left: 3.6rem; }
+table.bogen td.feld-zelle:has(.vorschlag-ok):not(:has(.strich-btn)) .feld-input { padding-left: 2.2rem; }

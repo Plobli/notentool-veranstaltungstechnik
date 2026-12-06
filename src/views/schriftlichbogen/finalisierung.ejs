@@ -30,7 +30,7 @@
     <% if (!gewaehlt.schriftlich_finalisiert) { %>
       <p class="hinweis final-vorschlag-legende">
         <span class="vorschlag-muster">12</span> = vorausgefüllter Prüfer-Durchschnitt (noch nicht final).
-        Anklicken bzw. bestätigen übernimmt ihn; Änderungen überschreiben ihn.
+        Jede Zeile einzeln bestätigen: mit ✓ (oder Enter im Feld) übernehmen, oder neuen Wert tippen. Mit ↑/↓ zwischen den Zeilen wechseln.
       </p>
     <% } %>
 
@@ -113,9 +113,12 @@
                             class="feld-input <%= feldGesperrt ? 'gesperrt' : '' %> <%= zeigeVorschlag ? 'feld-vorschlag' : '' %>"
                             data-tg="<%= tg.key %>" data-feld="<%= feld %>"
                             data-pruefling="<%= gewaehlt.id %>"
-                            <%= zeigeVorschlag ? 'data-vorschlag="1"' : '' %>
+                            <%- zeigeVorschlag ? 'data-vorschlag="1"' : '' %>
                             <%= feldGesperrt ? 'disabled' : '' %>
                             value="<%= feldUebernommen ? vorWert : (hatFinal ? fe.punkte : (zeigeVorschlag ? vorschlag : '')) %>">
+                          <% if (zeigeVorschlag) { %>
+                            <button type="button" class="vorschlag-ok" title="Vorausgefüllten Wert übernehmen" aria-label="Vorausgefüllten Wert übernehmen">✓</button>
+                          <% } %>
                           <% if (tg.streichung) { %>
                             <label class="strich-btn <%= istGestrichen ? 'aktiv' : '' %>" title="streichen">
                               <input type="radio" name="fstrich_<%= tg.key %>" value="<%= feld %>"
@@ -201,5 +204,6 @@
 
     <script type="application/json" id="final-struktur"><%- JSON.stringify(struktur) %></script>
     <script src="/final-calc.js"></script>
+    <script src="/tabellen-nav.js"></script>
   <% } %>
 <% } %>
