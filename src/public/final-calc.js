@@ -66,6 +66,17 @@
   // Aus dem Vortermin übernommene Bereiche (key -> Punkte) oder {}.
   const uebernommen = S.uebernommen || {};
 
+  // Rohpunkte der nicht gestrichenen Unterpunkte (ohne Divisor/Faktor).
+  function rohSumme(tg) {
+    const streich = gestrichenesFeld(tg);
+    let summe = 0;
+    for (const feld of tg.felder) {
+      if (feld === streich) continue;
+      summe += feldWert(tg.key, feld);
+    }
+    return summe;
+  }
+
   // Teilgebiet-Punkte nach den Server-Formeln.
   function teilgebietPunkte(tg) {
     // Übernommener Bereich: fester Wert aus dem Vortermin, nicht neu berechnet.
@@ -140,6 +151,10 @@
       punkteJeTg[tg.key] = p;
       // Übernommene Bereiche behalten ihre „W"-Zelle unverändert.
       if (uebernommen[tg.key] !== undefined) continue;
+      const roh = root.querySelector(
+        `.tg-roh[data-tg="${tg.key}"][data-pruefling="${prueflingId}"]`
+      );
+      if (roh) roh.textContent = rohSumme(tg);
       const cell = root.querySelector(
         `.tg-ergebnis[data-tg="${tg.key}"][data-pruefling="${prueflingId}"]`
       );

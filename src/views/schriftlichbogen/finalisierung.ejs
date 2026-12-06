@@ -136,6 +136,19 @@
                     <% }) %>
                   </tr>
                 <% }) %>
+                <tr class="roh-zeile">
+                  <td class="feld-name" title="Summe der eingetragenen Punkte ohne Divisor/Faktor<%= tg.streichung ? ' (gestrichene Aufgabe nicht mitgezählt, Gebunden separat)' : '' %>">
+                    <%= tg.gebunden ? 'Rohpunkte U' : 'Rohpunkte' %>
+                  </td>
+                  <% boegen.forEach(b => {
+                       const finalUebernommen = b.prueferId === null && tgUebernommen !== null;
+                       const roh = finalUebernommen ? uebernommeneRoh[tg.key] : b.ergebnis.teilgebiete[tg.key].summe; %>
+                    <td class="tg-roh <%= b.prueferId === null ? 'final-spalte' : '' %> <%= finalUebernommen ? 'zelle-uebernommen' : '' %>"
+                        <%- b.prueferId === null ? 'data-tg="'+tg.key+'" data-pruefling="'+gewaehlt.id+'"' : '' %>>
+                      <%= roh !== undefined ? roh : '' %>
+                    </td>
+                  <% }) %>
+                </tr>
                 <tr class="ergebnis-zeile">
                   <td class="feld-name">Punkte</td>
                   <% boegen.forEach(b => {

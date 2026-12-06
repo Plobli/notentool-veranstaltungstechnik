@@ -67,6 +67,13 @@ function ladeAnzahlMap(db, terminId) {
   return map;
 }
 
+// Fragenanzahl des Termins, zu dem ein (Vortermin-)Prüfling gehört. Für die
+// Rohpunkte übernommener Bereiche: deren Bogen hat die Feldliste des Vortermins.
+function ladeAnzahlMapVonPruefling(db, prueflingId) {
+  const row = db.prepare('SELECT pruefungstermin_id FROM pruefling WHERE id = ?').get(prueflingId);
+  return ladeAnzahlMap(db, row && row.pruefungstermin_id);
+}
+
 // Effektive Feldliste je Teilgebiet: konfigurierbare bekommen u1..u<anzahl>,
 // WISO behält seine feste Feldliste.
 function ladeFelderMap(anzahlMap) {
@@ -261,9 +268,11 @@ router.get('/pruefung/:slug/schriftlich', requireAuth, ladeTermin, (req, res) =>
   for (const [pid, bereicheU] of uebernommeneBereiche) {
     if (ohnePunkte.has(pid)) continue;
     const vorFelder = uebernommeneFelder.get(pid) || {};
+    const p = pruefliche.find((x) => x.id === pid);
+    const vorAnzahl = ladeAnzahlMapVonPruefling(db, p.wiederholt_von);
     const roh = {};
     for (const key of Object.keys(bereicheU)) {
-      roh[key] = berechneTeilgebiet(key, vorFelder[key] || new Map(), anzahlMap[key]).summe;
+      roh[key] = berechneTeilgebiet(key, vorFelder[key] || new Map(), vorAnzahl[key]).summe;
     }
     uebernommeneRoh.set(pid, roh);
   }
@@ -603,6 +612,8 @@ router.get('/pruefung/:slug/schriftlich/final', requireAuth, ladeTermin, (req, r
   // Einzelne Aufgaben-Rohpunkte aus dem Vortermin-Bogen (zur Anzeige in den
   // gesperrten Feldern): { [tgKey]: Map<feld, {punkte, gestrichen}> }.
   let uebernommeneFelder = {};
+  // Rohpunkte der übernommenen Bereiche aus dem Vortermin-Bogen (Anzeige).
+  const uebernommeneRoh = {};
   if (gewaehlt) {
     if (gewaehlt.wiederholt_von) {
       const vor = finaleTeilpunkteVon(db, gewaehlt.wiederholt_von);
@@ -610,6 +621,14 @@ router.get('/pruefung/:slug/schriftlich/final', requireAuth, ladeTermin, (req, r
         if (vor[t.key] !== null && vor[t.key] >= BESTEHENSGRENZE) uebernommen[t.key] = vor[t.key];
       }
       uebernommeneFelder = ladeBogenEinerPruefling(db, gewaehlt.wiederholt_von, null).byPruefling;
+      if (!schriftlichOhnePunkte(db, gewaehlt)) {
+        const vorAnzahl = ladeAnzahlMapVonPruefling(db, gewaehlt.wiederholt_von);
+        for (const key of Object.keys(uebernommen)) {
+          uebernommeneRoh[key] = berechneTeilgebiet(
+            key, uebernommeneFelder[key] || new Map(), vorAnzahl[key]
+          ).summe;
+        }
+      }
     }
     prueferListe = ladePrueferMitBewertung(db, gewaehlt.id);
     boegen = boegenFuerPruefling(db, termin, gewaehlt.id, prueferListe, anzahlMap);
@@ -661,6 +680,7 @@ router.get('/pruefung/:slug/schriftlich/final', requireAuth, ladeTermin, (req, r
     vorschlaege,
     uebernommen,
     uebernommeneFelder,
+    uebernommeneRoh,
     struktur,
     bereiche: bereicheFuer(termin.art),
     aktiverBereich: 'schriftlich-final',
