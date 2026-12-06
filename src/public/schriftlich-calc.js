@@ -159,13 +159,16 @@
     });
   });
 
-  // Enter im Punktefeld: Speichern auslösen und Reload verhindern.
+  // Enter im Punktefeld: in dieselbe Spalte der nächsten Zeile springen (der
+  // Fokuswechsel speichert per "change"). In der letzten Zeile: verlassen.
   root.addEventListener('keydown', (ev) => {
     const inp = ev.target;
     if (ev.key !== 'Enter') return;
     if (!inp.classList || !inp.classList.contains('feld-input')) return;
     ev.preventDefault();
-    inp.blur();
+    const naechstes = window.TabellenNav && window.TabellenNav.nachbar(inp, 1);
+    if (naechstes) naechstes.focus();
+    else inp.blur();
   });
 
   // Streichung: Radio-Klick speichert sofort.

@@ -28,11 +28,19 @@
     const td = inp.closest('td');
     if (!td) return;
     ev.preventDefault(); // kein Hoch-/Runterzählen
-    const felder = felderDerSpalte(td.cellIndex);
-    const i = felder.indexOf(inp);
-    const ziel = felder[ev.key === 'ArrowDown' ? i + 1 : i - 1];
+    const ziel = nachbar(inp, ev.key === 'ArrowDown' ? 1 : -1);
     if (ziel) ziel.focus();
   });
+
+  // Nächstes (richtung 1) bzw. voriges (-1) bedienbares Feld derselben Spalte.
+  function nachbar(inp, richtung) {
+    const td = inp.closest('td');
+    if (!td) return null;
+    const felder = felderDerSpalte(td.cellIndex);
+    return felder[felder.indexOf(inp) + richtung] || null;
+  }
+  // Auch für Enter in der Matrix (schriftlich-calc.js).
+  window.TabellenNav = { nachbar };
 
   document.addEventListener('focusin', (ev) => {
     const inp = ev.target;

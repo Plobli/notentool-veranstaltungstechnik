@@ -69,23 +69,23 @@ router.get('/export', requireAuth, (req, res) => {
 });
 
 // Berechnung für die IHK-Niederschrift der Abschlussprüfung (Punkte, MEp,
-// Erg.1–3, Gesamt, Note) je Prüfling, zum Übertragen auf den Papierbogen.
-// ?p=<id> zeigt nur diesen Prüfling, sonst alle des Termins.
+// Erg.1–3, Gesamt, Note) je Prüfling, zum Übertragen von Hand in den
+// Papierbogen. ?p=<id> wählt den Prüfling, sonst der erste.
 router.get('/pruefung/:slug/niederschrift', requireAuth, ladeTermin, (req, res) => {
   const db = getDb();
   const termin = req.termin;
   if (termin.art !== 'abschluss') return res.status(404).send('Nur für Abschlussprüfungen.');
-  const nurId = Number(req.query.p) || null;
-  const zeilen = ladeTerminErgebnisse(db, termin.id).filter((z) => !nurId || z.pruefling.id === nurId);
-  if (nurId && !zeilen.length) return res.status(404).send('Prüfling nicht gefunden.');
+  const zeilen = ladeTerminErgebnisse(db, termin.id);
+  const gewaehltId = Number(req.query.p) || (zeilen[0] && zeilen[0].pruefling.id);
+  const z = zeilen.find((x) => x.pruefling.id === gewaehltId) || null;
   res.render('pruefung/niederschrift', {
-    layout: false,
+    title: 'Niederschrift-Berechnung',
+    user: req.user,
     termin,
-    zurueck: `/pruefung/${termin.slug}`,
-    seiten: zeilen.map((z) => ({
-      pruefling: z.pruefling,
-      ...baueNiederschrift(z),
-    })),
+    bereiche: bereicheFuer(termin.art),
+    aktiverBereich: 'niederschrift',
+    pruefliche: zeilen.map((x) => x.pruefling),
+    seite: z ? { pruefling: z.pruefling, ...baueNiederschrift(z) } : null,
   });
 });
 

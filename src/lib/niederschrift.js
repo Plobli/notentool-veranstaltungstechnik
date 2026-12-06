@@ -22,19 +22,27 @@ const ZEILEN = [
   { key: 'fachgespraech', name: 'Realisieren eines veranstaltungstechnischen Projekts', gewicht: 50, ohneMep: true },
 ];
 
-// IHK-Notenschlüssel (100-Punkte-Skala).
-const NOTEN = [
-  { ab: 92, note: 1, text: 'sehr gut' },
-  { ab: 81, note: 2, text: 'gut' },
-  { ab: 67, note: 3, text: 'befriedigend' },
-  { ab: 50, note: 4, text: 'ausreichend' },
-  { ab: 30, note: 5, text: 'mangelhaft' },
-  { ab: 0, note: 6, text: 'ungenügend' },
+// IHK-Notenschlüssel mit Zwischennoten (Quelle: Oldenburgische IHK,
+// https://www.ihk.de/oldenburg/…/ihk-notenschluessel-5024096).
+// Je Eintrag: ab dieser Punktzahl gilt die Note.
+const NOTENSCHLUESSEL = [
+  [100, '1,0'], [98, '1,1'], [96, '1,2'], [94, '1,3'], [92, '1,4'],
+  [91, '1,5'], [90, '1,6'], [89, '1,7'], [88, '1,8'], [87, '1,9'],
+  [85, '2,0'], [84, '2,1'], [83, '2,2'], [82, '2,3'], [81, '2,4'],
+  [79, '2,5'], [78, '2,6'], [77, '2,7'], [75, '2,8'], [74, '2,9'],
+  [72, '3,0'], [71, '3,1'], [70, '3,2'], [68, '3,3'], [67, '3,4'],
+  [65, '3,5'], [63, '3,6'], [62, '3,7'], [60, '3,8'], [58, '3,9'],
+  [56, '4,0'], [55, '4,1'], [53, '4,2'], [51, '4,3'], [50, '4,4'],
+  [48, '4,5'], [46, '4,6'], [44, '4,7'], [42, '4,8'], [40, '4,9'],
+  [38, '5,0'], [36, '5,1'], [34, '5,2'], [32, '5,3'], [30, '5,4'],
+  [25, '5,5'], [20, '5,6'], [15, '5,7'], [10, '5,8'], [5, '5,9'],
+  [0, '6,0'],
 ];
 
 function noteVon(punkte) {
   if (punkte === null || punkte === undefined) return null;
-  return NOTEN.find((n) => punkte >= n.ab).note;
+  const eintrag = NOTENSCHLUESSEL.find(([ab]) => punkte >= ab);
+  return eintrag ? eintrag[1] : null;
 }
 
 // z: Ergebniszeile aus ladeTerminErgebnisse(). Rückgabe:
@@ -93,4 +101,4 @@ function baueNiederschrift(z) {
   };
 }
 
-module.exports = { baueNiederschrift, noteVon, ZEILEN };
+module.exports = { baueNiederschrift, noteVon, NOTENSCHLUESSEL, ZEILEN };

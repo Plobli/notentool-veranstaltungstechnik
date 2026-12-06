@@ -1,63 +1,30 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <title>Berechnung Niederschrift <%= termin.name %></title>
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    @page { size: A4 portrait; margin: 14mm 14mm 12mm; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { background: #fff; color: #000; margin: 0; padding: 24px; font-size: 10pt; }
-    .ns-aktionen { margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .ns-aktionen .hinweis { margin: 0; }
-    .ns-seite { max-width: 182mm; margin: 0 auto; break-inside: avoid; }
-    .ns-seite + .ns-seite { margin-top: 28px; }
-    .ns-name { font-size: 11pt; margin: 0 0 6px; }
+<!-- src/views/pruefung/niederschrift.ejs -->
+<%- include('../_bereich-nav', { termin, bereiche, aktiverBereich }) %>
+<h1>Niederschrift-Berechnung</h1>
 
-    table.ns { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-    table.ns th, table.ns td { padding: 5px 3px; border: none; text-align: center; vertical-align: bottom; }
-    table.ns thead th { background: #c8c8c8; font-weight: 600; }
-    table.ns tbody tr:nth-child(even) td { background: #e2e2e2; }
-    table.ns td.ns-bereich, table.ns th.ns-bereich { text-align: left; vertical-align: top; width: 34%; font-size: 8.5pt; }
-    table.ns td.op { color: #333; width: 1.2em; padding: 5px 0; }
-    table.ns td.wert { min-width: 2.6em; border-bottom: 1px dotted #555; font-variant-numeric: tabular-nums; }
-    table.ns td.wert.leer { color: transparent; }
-    table.ns td.pfeil { color: #555; letter-spacing: -1px; }
-    table.ns td.ergebnis { font-weight: 600; }
-    table.ns td.b { font-weight: 700; width: 1.5em; }
-    table.ns tr.ns-gesamt td { background: #c8c8c8; font-weight: 600; }
+<% if (!pruefliche.length) { %>
+  <p><strong><%= termin.name %></strong> hat noch keine Prüflinge.</p>
+<% } else { %>
+  <p class="hinweis erklaerung">
+    Rechenweg zum Übertragen in die IHK-Niederschrift. Noten nach dem IHK-Notenschlüssel.
+    Leere Felder: Bereich noch nicht bewertet.
+  </p>
 
-    @media print {
-      body { padding: 0; }
-      .ns-aktionen { display: none; }
-      .ns-seite { max-width: none; }
-    }
-  </style>
-</head>
-<body>
-<%
-  // Wertzelle; leer bleibt die gepunktete Linie sichtbar.
-  function zelle(v, extra) {
-    const leer = v === null || v === undefined;
-    return `<td class="wert ${extra || ''}${leer ? ' leer' : ''}">${leer ? '&nbsp;' : v}</td>`;
-  }
-%>
-  <div class="ns-aktionen">
-    <button type="button" class="btn btn-primary" onclick="window.print()">Drucken / Als PDF speichern</button>
-    <a class="btn btn-klein" href="<%= zurueck %>">← zurück</a>
-    <% if (seiten.length > 1) { %>
-      <span class="hinweis">Einzeln:
-        <% seiten.forEach((s, i) => { %><%= i ? ' · ' : '' %><a href="?p=<%= s.pruefling.id %>"><%= s.pruefling.name %></a><% }) %>
-      </span>
-    <% } %>
+  <div class="pruefling-nav">
+    <% pruefliche.forEach(p => { %>
+      <a href="/pruefung/<%= termin.slug %>/niederschrift?p=<%= p.id %>"
+         class="<%= seite && p.id === seite.pruefling.id ? 'aktiv' : '' %>"><%= p.name %></a>
+    <% }) %>
   </div>
 
-  <% if (!seiten.length) { %><p>Keine Prüflinge in diesem Termin.</p><% } %>
-
-  <% seiten.forEach(s => { %>
-    <section class="ns-seite">
-      <h2 class="ns-name"><%= s.pruefling.name %></h2>
-
+  <% if (seite) {
+       // Wertzelle; leer bleibt die gepunktete Linie sichtbar.
+       function zelle(v, extra) {
+         const leer = v === null || v === undefined;
+         return `<td class="wert ${extra || ''}${leer ? ' leer' : ''}">${leer ? '&nbsp;' : v}</td>`;
+       } %>
+    <h2 class="ns-name"><%= seite.pruefling.name %></h2>
+    <div class="bogen-wrap">
       <table class="ns">
         <thead>
           <tr>
@@ -72,7 +39,7 @@
           </tr>
         </thead>
         <tbody>
-          <% s.zeilen.forEach(z => { %>
+          <% seite.zeilen.forEach(z => { %>
             <tr>
               <td class="ns-bereich"><%= z.name %></td>
               <%- zelle(z.punkte) %>
@@ -95,15 +62,14 @@
           <% }) %>
           <tr class="ns-gesamt">
             <td class="ns-bereich">Gesamtergebnis</td>
-            <td colspan="14" style="text-align:right; font-weight:400">Summe Erg.3 &nbsp;→&nbsp; Summe : 100 = Punkte</td>
-            <%- zelle(s.summe) %>
-            <%- zelle(s.gesamt, 'ergebnis') %>
-            <%- zelle(s.gesamtNote, 'ergebnis') %>
+            <td colspan="14" class="ns-summe-label">Summe Erg.3 &nbsp;→&nbsp; Summe : 100 = Punkte</td>
+            <%- zelle(seite.summe) %>
+            <%- zelle(seite.gesamt, 'ergebnis') %>
+            <%- zelle(seite.gesamtNote, 'ergebnis') %>
             <td></td>
           </tr>
         </tbody>
       </table>
-    </section>
-  <% }) %>
-</body>
-</html>
+    </div>
+  <% } %>
+<% } %>

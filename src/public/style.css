@@ -727,7 +727,6 @@ footer #autosave-status:empty { display: none; }
   padding: 6px 10px; border-radius: var(--radius-sm); background: var(--g-1100); color: var(--g-100);
   font-size: 0.75rem; line-height: 1.35; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
 .tooltip-blase[hidden] { display: none; }
-.ergebnis-aktionen { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 /* Haken zum Übernehmen eines vorausgefüllten Werts (Finalisierung). */
 table.bogen td.feld-zelle .vorschlag-ok { position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
   width: 22px; height: 22px; padding: 0; border: 1px solid #c9a227; border-radius: 999px;
@@ -738,3 +737,18 @@ table.bogen td.feld-zelle .vorschlag-ok:focus-visible { background: var(--green-
 table.bogen td.feld-zelle:has(.strich-btn) .vorschlag-ok { left: 32px; }
 table.bogen td.feld-zelle:has(.strich-btn):has(.vorschlag-ok) .feld-input { padding-left: 3.6rem; }
 table.bogen td.feld-zelle:has(.vorschlag-ok):not(:has(.strich-btn)) .feld-input { padding-left: 2.2rem; }
+/* Niederschrift-Berechnung: Rechentabelle wie auf dem IHK-Bogen. */
+.ns-name { font-size: 1.1rem; margin: var(--space-4) 0 var(--space-2); }
+table.ns { width: 100%; border-collapse: collapse; font-size: 0.875rem; background: var(--g-100); }
+table.ns th, table.ns td { padding: 8px 4px; border: none; text-align: center; vertical-align: middle; }
+table.ns thead th { background: var(--g-400); font-weight: 600; color: var(--g-1100); }
+table.ns tbody tr:nth-child(even) td { background: var(--g-300); }
+table.ns .ns-bereich { text-align: left; width: 30%; padding-left: 10px; }
+table.ns td.op { color: var(--g-900); width: 1.4em; padding: 8px 0; }
+table.ns td.wert { min-width: 3em; border-bottom: 1px dotted var(--g-800); font-variant-numeric: tabular-nums; }
+table.ns td.wert.leer { color: transparent; }
+table.ns td.pfeil { color: var(--g-800); letter-spacing: -1px; }
+table.ns td.ergebnis { font-weight: 600; }
+table.ns td.b { font-weight: 700; width: 1.6em; }
+table.ns tr.ns-gesamt td { background: var(--g-400); font-weight: 600; }
+table.ns td.ns-summe-label { text-align: right; font-weight: 400; color: var(--g-1000); }

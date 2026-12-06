@@ -19,6 +19,8 @@ const BEREICHE = {
     { slug: 'fachgespraech', name: 'Fachgespräch', fertig: true },
     { slug: 'mep', name: 'Mündliche Ergänzungsprüfung',
       hinweis: 'nur bei ausschlaggebendem Bereich', fertig: true },
+    { slug: 'niederschrift', name: 'Niederschrift-Berechnung',
+      hinweis: 'Rechenweg für den IHK-Bogen', fertig: true },
   ],
   zwischen: [
     { slug: 'schriftlich', name: 'Schriftliche Prüfung', fertig: false },
