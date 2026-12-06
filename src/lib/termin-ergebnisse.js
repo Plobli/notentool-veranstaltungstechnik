@@ -72,7 +72,7 @@ function ladeSchriftlich(db, prueflingIds) {
 }
 
 // pruefling_id -> { [kriterium_key]: zeilen[] }, Overrides je Kriterium und ob
-// überhaupt eine Bewertung da ist (Zeilen ODER manueller Punkte-Override).
+// das Fachgespräch durchgeführt ist (Gesamtpunkte > 0).
 function ladeFachgespraech(db, prueflingIds) {
   const byPruefling = new Map();
   for (const id of prueflingIds) byPruefling.set(id, { zeilen: {}, override: {}, hat: false });
@@ -90,7 +90,12 @@ function ladeFachgespraech(db, prueflingIds) {
     eintrag.zeilen[row.kriterium_key] = zeilen;
     const override = normOverride(row.punkte);
     eintrag.override[row.kriterium_key] = override;
-    if (zeilen.length || override !== null) eintrag.hat = true;
+  }
+  // Ein Fachgespräch gilt erst als durchgeführt ("erfasst"), wenn es mehr als
+  // 0 Gesamtpunkte ergibt. 0 Punkte bedeutet: hat noch nicht stattgefunden
+  // (z. B. nur vorab notierte Themen). Sonst stünde es als "nicht bestanden" da.
+  for (const eintrag of byPruefling.values()) {
+    eintrag.hat = berechneFachgespraech(eintrag.zeilen, eintrag.override).gesamtpunkte > 0;
   }
   return byPruefling;
 }
