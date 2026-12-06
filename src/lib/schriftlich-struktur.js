@@ -33,7 +33,7 @@ const TEILGEBIETE = [
   },
   {
     key: 'planung',
-    name: 'Planen der Technik',
+    name: 'Planen der Veranstaltungstechnik',
     gebunden: false,
     felder: uFelder(10),
     streichung: false,
@@ -44,7 +44,7 @@ const TEILGEBIETE = [
   },
   {
     key: 'durchfuehrung',
-    name: 'Planen der Durchführung',
+    name: 'Planen der Veranstaltungsdurchführung',
     gebunden: false,
     felder: uFelder(11),
     streichung: false,
