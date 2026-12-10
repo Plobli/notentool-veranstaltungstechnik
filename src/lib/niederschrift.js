@@ -50,6 +50,9 @@ function noteVon(punkte) {
 //              bestanden, ohnePunkte, ohneMep }]
 //   summe, gesamt, gesamtNote (null, solange nicht vollständig berechenbar)
 //   status: 'bestanden' | 'nicht_bestanden' | 'offen'
+//   mepIhkText: Statustext einer MEP auf Veranlassung der IHK (sonst null) –
+//     sie steht wie jede MEP in der Zeile ihres Bereichs, ändert das Bestehen
+//     aber nicht.
 function baueNiederschrift(z) {
   let summe = 0;
   let vollstaendig = true;
@@ -98,6 +101,7 @@ function baueNiederschrift(z) {
     gesamt,
     gesamtNote: noteVon(gesamt),
     status: z.gesamt.status,
+    mepIhkText: z.mep && z.mep.ihkVeranlasst ? z.mep.statusText : null,
   };
 }
 

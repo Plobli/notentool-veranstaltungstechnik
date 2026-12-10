@@ -20,6 +20,9 @@ const {
   berechneMep,
   mepTextVon,
   bestehensGruende,
+  nachMep,
+  mepBereicheIhk,
+  mepStatus,
 } = require('./schriftlich-scoring');
 const { berechneFachgespraech, normOverride } = require('./fachgespraech-scoring');
 const { ladeZeilenListe, bereichPunkte } = require('./fachgespraech-protokoll');
@@ -100,8 +103,9 @@ function ladeFachgespraech(db, prueflingIds) {
   return byPruefling;
 }
 
-// pruefling_id -> { teilgebiet, muendlich } | null. muendlich = aus den
-// Protokoll-Zeilen berechnete mündliche Punkte (0–100), null ohne bewertete Zeile.
+// pruefling_id -> { teilgebiet, muendlich, ihkVeranlasst } | null. muendlich =
+// aus den Protokoll-Zeilen berechnete mündliche Punkte (0–100), null ohne
+// bewertete Zeile. ihkVeranlasst: MEP auf Veranlassung der IHK (schema.sql).
 function ladeMep(db, prueflingIds) {
   const byPruefling = new Map();
   for (const id of prueflingIds) byPruefling.set(id, null);
@@ -118,31 +122,58 @@ function ladeMep(db, prueflingIds) {
     byPruefling.set(row.pruefling_id, {
       teilgebiet: row.teilgebiet,
       muendlich: bewertet ? bereichPunkte(zeilen) : null,
+      ihkVeranlasst: Boolean(row.ihk_veranlasst),
     });
   }
   return byPruefling;
 }
 
+// Maximale Länge einer Wiederholer-Kette (Schutz vor Zyklen in wiederholt_von).
+const MAX_WIEDERHOLER_KETTE = 10;
+
 // Finale schriftliche Bereichspunkte + Fachgespräch eines Prüflings (aus dem
 // finalen Bogen bzw. den Fachgespräch-Zeilen). Für Wiederholer, die aus einem
-// Vortermin übernommene Teile referenzieren. Rückgabe:
+// Vortermin übernommene Teile referenzieren – die EINE Quelle für alles, was
+// über die Übernahme entscheidet. Rückgabe:
 //   { wiso, planung, durchfuehrung, energie, fachgespraech } – je Wert die
-//   berechneten Punkte oder null (keine Eingabe).
-function finaleTeilpunkteVon(db, prueflingId) {
-  const anzahlMap = ladeAnzahlMap(
-    db,
-    db.prepare('SELECT pruefungstermin_id FROM pruefling WHERE id = ?').get(prueflingId)
-      ?.pruefungstermin_id
-  );
+//   maßgeblichen Punkte oder null (keine Eingabe).
+//
+// Maßgeblich heißt:
+//  - Liegt eine bewertete MEP vor, zählt für den ergänzten Bereich der Wert
+//    NACH MEP (2:1). So wird ein per MEP auf "ausreichend" gehobener Bereich
+//    bei der Wiederholung angerechnet – auch bei einer IHK-veranlassten MEP.
+//  - War der Prüfling selbst schon Wiederholer, zählen für Bereiche ohne eigene
+//    Eingabe die aus SEINEM Vortermin bestanden übernommenen Werte weiter
+//    (Kette), damit sie bei einer zweiten Wiederholung nicht verloren gehen.
+function finaleTeilpunkteVon(db, prueflingId, tiefe = 0) {
+  const pruefling = db
+    .prepare('SELECT pruefungstermin_id, wiederholt_von FROM pruefling WHERE id = ?')
+    .get(prueflingId);
+  const anzahlMap = ladeAnzahlMap(db, pruefling?.pruefungstermin_id);
   const s = ladeSchriftlich(db, [prueflingId]).get(prueflingId);
   const f = ladeFachgespraech(db, [prueflingId]).get(prueflingId);
+  const m = ladeMep(db, [prueflingId]).get(prueflingId);
   const out = {};
   for (const t of TEILGEBIETE) {
     out[t.key] = s.hat[t.key]
       ? berechneTeilgebiet(t.key, s.tg[t.key], anzahlMap[t.key]).punkte
       : null;
   }
+  // Bewertete MEP einrechnen (nur für einen Bereich mit eigener Eingabe).
+  if (m && m.muendlich !== null && out[m.teilgebiet] !== null && out[m.teilgebiet] !== undefined) {
+    out[m.teilgebiet] = nachMep(out[m.teilgebiet], m.muendlich);
+  }
   out.fachgespraech = f.hat ? berechneFachgespraech(f.zeilen, f.override).gesamtpunkte : null;
+
+  // Kette: bestandene Teile aus dem eigenen Vortermin weiterreichen.
+  if (pruefling && pruefling.wiederholt_von && tiefe < MAX_WIEDERHOLER_KETTE) {
+    const vor = finaleTeilpunkteVon(db, pruefling.wiederholt_von, tiefe + 1);
+    for (const key of Object.keys(out)) {
+      if (out[key] === null && vor[key] !== null && vor[key] >= BESTEHENSGRENZE) {
+        out[key] = vor[key];
+      }
+    }
+  }
   return out;
 }
 
@@ -259,8 +290,15 @@ function ladeTerminErgebnisse(db, terminId) {
         gesamt: mepInfo.gewichtet,
         bestanden: mepInfo.bestanden,
         offen: mepInfo.offen,
+        // MEP auf Veranlassung der IHK: ändert das Bestehen nicht, zählt aber
+        // für die Anrechnung des Bereichs bei einer Wiederholung.
+        ihkVeranlasst: Boolean(m && m.ihkVeranlasst),
         gesamtAlles: gesamtAllesNachMep,
       };
+      const status = mepStatus(mepBlock);
+      mepBlock.bereichBestanden = status.bereichBestanden;
+      mepBlock.statusText = status.text;
+      mepBlock.statusKlasse = status.klasse;
     }
 
     // Gründe fürs Nicht-Bestehen (maßgeblicher Stand: nach MEP, falls wirksam).
@@ -303,6 +341,14 @@ function ladeTerminErgebnisse(db, terminId) {
         mepMoeglich: gesamtInfo.mepMoeglich,
         mepBereiche: gesamtInfo.mepBereiche,
         mepDetails: gesamtInfo.mepDetails,
+        // Bei einer MEP auf Veranlassung der IHK wählbar: jeder erfasste
+        // schriftliche Bereich < 50 (siehe mepBereicheIhk()).
+        mepIhkBereiche: mepBereicheIhk({
+          wiso: bereiche.wiso,
+          planung: bereiche.planung,
+          durchfuehrung: bereiche.durchfuehrung,
+          energie: bereiche.energie,
+        }),
         bereiche: gesamtInfo.bereiche,
         gruende,
       },

@@ -249,6 +249,44 @@ function noetigeMepPunkte(key, teilgebietePunkte, fachgespraech) {
   return null;
 }
 
+// Kleinste mündliche Punktzahl (0..100), mit der der Bereich selbst nach MEP
+// "ausreichend" (>= BESTEHENSGRENZE) wird – unabhängig vom Bestehen der
+// Prüfung. null, wenn selbst 100 mündliche Punkte nicht reichen.
+function noetigeMepFuerBereich(schriftlich) {
+  for (let m = 0; m <= 100; m++) {
+    if (nachMep(schriftlich, m) >= BESTEHENSGRENZE) return m;
+  }
+  return null;
+}
+
+// Wählbare Bereiche einer MEP "auf Veranlassung der IHK": Sie kann das Bestehen
+// in diesem Termin nicht ändern, hebt aber ggf. einen Bereich auf "ausreichend",
+// der dann bei einer Wiederholung angerechnet wird. Wählbar ist deshalb JEDER
+// schriftliche Bereich < BESTEHENSGRENZE (das Projekt nie) – ohne die
+// Ausschlag-Bedingung aus §20 Abs. 3.
+//
+// teilgebietePunkte: { [key]: number | null } – null/fehlend = nicht erfasst,
+//   solche Bereiche sind nicht wählbar.
+// Rückgabe: [{ key, schriftlich, noetigeMuendlich, maxNachMep }]
+//   noetigeMuendlich: mündliche Punkte für 50 im Bereich (null = unerreichbar)
+//   maxNachMep:       bestmöglicher Bereichswert (mündlich 100)
+function mepBereicheIhk(teilgebietePunkte) {
+  const liste = [];
+  for (const tg of TEILGEBIETE) {
+    const roh = teilgebietePunkte[tg.key];
+    if (roh === null || roh === undefined || !Number.isFinite(Number(roh))) continue;
+    const schriftlich = Number(roh);
+    if (schriftlich >= BESTEHENSGRENZE) continue;
+    liste.push({
+      key: tg.key,
+      schriftlich,
+      noetigeMuendlich: noetigeMepFuerBereich(schriftlich),
+      maxNachMep: maxNachMep(schriftlich),
+    });
+  }
+  return liste;
+}
+
 // Berechnet aus den bereits ermittelten Teilgebiet-Punkten das gewichtete
 // schriftliche Gesamt (0–100) und die Bestehens-Stati nach der offiziellen
 // IHK-Bestehenstabelle bzw. §20 VfAusbV, angewandt auf die schriftlichen
@@ -371,6 +409,32 @@ function berechneMep(teilgebietePunkte, mepTeilgebiet, mepPunkte, fachgespraech)
   };
 }
 
+// Status einer eingerechneten MEP als Text + CSS-Klasse – eine Quelle für
+// Server-Views und die Live-Antwort des MEP-Bogens.
+//
+// mep: { wirksam?, teilgebiet, bereichNachMep, bestanden, offen, ihkVeranlasst }
+//   (Ergebnis von berechneMep() bzw. der MEP-Block aus termin-ergebnisse.js;
+//   fehlt `wirksam`, gilt die MEP als eingerechnet.)
+//
+// Reguläre MEP:        "bestanden" | "nicht bestanden" | "offen – Fachgespräch fehlt"
+// IHK-veranlasste MEP: zusätzlich der Bereich, um den es eigentlich geht, z. B.
+//   "Planung bestanden (MEp) · Prüfung nicht bestanden"
+// Rückgabe: { text, klasse, bereichBestanden }
+//   klasse: 'bestanden' | 'durchgefallen' | 'offen' | '' (nicht eingerechnet)
+function mepStatus(mep) {
+  if (!mep || mep.wirksam === false) return { text: '–', klasse: '', bereichBestanden: null };
+  const bereichBestanden = mep.bereichNachMep >= BESTEHENSGRENZE;
+  const pruefung = mep.bestanden
+    ? 'bestanden'
+    : mep.offen ? 'offen – Fachgespräch fehlt' : 'nicht bestanden';
+  const klasse = mep.bestanden ? 'bestanden' : mep.offen ? 'offen' : 'durchgefallen';
+  if (!mep.ihkVeranlasst) return { text: pruefung, klasse, bereichBestanden };
+  const tg = TEILGEBIET_BY_KEY.get(mep.teilgebiet);
+  const name = tg ? tg.kurz || tg.name : mep.teilgebiet;
+  const bereich = `${name} ${bereichBestanden ? 'bestanden' : 'nicht bestanden'} (MEp)`;
+  return { text: `${bereich} · Prüfung ${pruefung}`, klasse, bereichBestanden };
+}
+
 // Baut einen lesbaren Hinweis aus den MEP-Details, z. B.
 // "MEP: WISO mind. 69 oder Planung mind. 53 Punkte mündlich".
 function mepTextVon(mepDetails) {
@@ -397,4 +461,7 @@ module.exports = {
   nachMep,
   bestehensGruende,
   pruefeBestehen,
+  noetigeMepFuerBereich,
+  mepBereicheIhk,
+  mepStatus,
 };
