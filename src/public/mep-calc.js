@@ -2,207 +2,215 @@
 // Mündliche Ergänzungsprüfung (§20 Abs. 3): Auswahl EINES schriftlichen Bereichs
 // (der schlechter als "ausreichend" ist und den Ausschlag geben kann) plus eine
 // Liste von Protokoll-Zeilen (Thema, Begründung, Skalenwert) wie beim
-// Fachgespräch. Auto-Save von Bereichswahl + Zeilen; der Server rechnet das
-// Bereichsergebnis 2:1 (schriftlich:mündlich) und das Bestehen zurück.
+// Fachgespräch. Der Server rechnet das Bereichsergebnis 2:1
+// (schriftlich:mündlich) und das Bestehen zurück.
 // Bei einer MEP auf Veranlassung der IHK (data-ihk="1") ist jeder Bereich < 50
 // wählbar; Statustext und -farbe kommen fertig vom Server, damit Bogen und
 // Übersicht dasselbe zeigen.
+//
+// Zeilen, Speichern, Abgleich mit anderen Prüfern und Präsenz übernimmt
+// protokoll-live.js. Hier steht nur, was diesen Bogen ausmacht: Bereichswahl,
+// Option "IHK" und die Ergebnisanzeige. Das Ergebnis des Servers enthält auch
+// den gespeicherten Bereich, die Option und die wählbaren Bereiche – so zeigen
+// alle offenen Bögen dasselbe, sobald eine MEp gespeichert ist.
 (function () {
   const root = document.getElementById('mep-form');
-  if (!root) return;
-  const prueflingId = root.dataset.pruefling;
-  const terminSlug = root.dataset.terminSlug;
-  const ihkVeranlasst = root.dataset.ihk === '1';
-  const feldUrl = `/pruefung/${terminSlug}/mep/${prueflingId}/feld`;
-  const statusEl = document.getElementById('autosave-status');
-  if (statusEl) statusEl.textContent = 'Eingaben werden automatisch gespeichert.';
+  if (!root || !window.ProtokollLive) return;
+  const optionen = root.querySelector('.mep-bereich-optionen');
+  const ihkBox = document.getElementById('mep-ihk');
+  const ihkHinweis = document.querySelector('.mep-ihk-hinweis');
+  const ihkErzwungen = document.querySelector('.mep-ihk-erzwungen');
+  const loeschen = document.querySelector('.mep-loeschen');
 
-  let statusTimer = null;
-  function zeigeStatus(text, fehler) {
-    if (!statusEl) return;
-    statusEl.textContent = text;
-    statusEl.classList.toggle('autosave-fehler', Boolean(fehler));
-    if (statusTimer) clearTimeout(statusTimer);
-    if (!fehler) {
-      statusTimer = setTimeout(() => {
-        statusEl.textContent = 'Eingaben werden automatisch gespeichert.';
-      }, 2000);
+  // Letztes Ergebnis des Servers (null, bis das erste eintrifft).
+  let letztes = null;
+  // Die eigene Bereichswahl, solange der Server sie noch nicht bestätigt hat.
+  let bereichAuftrag = null;
+
+  function istIhk() {
+    return root.dataset.ihk === '1';
+  }
+
+  function gewaehlteOption() {
+    return optionen.querySelector('input[name="mep-teilgebiet"]:checked');
+  }
+
+  function waehle(teilgebiet) {
+    for (const input of optionen.querySelectorAll('input[name="mep-teilgebiet"]')) {
+      input.checked = input.value === teilgebiet;
     }
   }
 
-  function autoGrow(ta) {
-    ta.style.height = 'auto';
-    ta.style.height = ta.scrollHeight + 'px';
+  // Modus des Bogens: regulär oder auf Veranlassung der IHK.
+  function setzeModus(ihk) {
+    root.dataset.ihk = ihk ? '1' : '0';
+    if (ihkBox) ihkBox.checked = ihk;
+    if (ihkHinweis) ihkHinweis.hidden = !ihk;
   }
 
-  function gewaehltesTeilgebiet() {
-    const gewaehlt = root.querySelector('input[name="mep-teilgebiet"]:checked');
-    return gewaehlt ? gewaehlt.value : null;
+  // Baut die wählbaren Bereiche neu, wenn der Server eine andere Liste meldet
+  // als die angezeigte (z. B. hat ein anderer Prüfer die Option "IHK"
+  // umgestellt). Entspricht dem Markup in views/mep/bogen.ejs.
+  function zeichneAuswahl(auswahl) {
+    const kurz = JSON.stringify(auswahl);
+    if (kurz === optionen.dataset.auswahl) return;
+    const gewaehlt = gewaehlteOption();
+    const vorher = gewaehlt ? gewaehlt.value : null;
+    const fokus = optionen.contains(document.activeElement) ? document.activeElement.value : null;
+    optionen.dataset.auswahl = kurz;
+    optionen.textContent = '';
+    for (const a of auswahl) {
+      const schriftlich = a.schriftlich === null || a.schriftlich === undefined ? '' : a.schriftlich;
+      const label = document.createElement('label');
+      label.className = 'mep-bereich-option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'mep-teilgebiet';
+      input.value = a.key;
+      input.dataset.schriftlich = schriftlich;
+      input.checked = a.key === vorher;
+      const name = document.createElement('span');
+      name.className = 'mep-bereich-name';
+      name.textContent = a.name;
+      const hinweis = document.createElement('span');
+      hinweis.className = 'hinweis';
+      hinweis.textContent = `schriftlich ${schriftlich}${a.hinweis ? ' · ' + a.hinweis : ''}`;
+      label.append(input, ' ', name, ' ', hinweis);
+      optionen.appendChild(label);
+      if (a.key === fokus) input.focus();
+    }
   }
 
-  // Server-Antwort (Ergebnis nach MEP) anwenden.
-  function ergebnisseAnwenden(data) {
+  // Ergebnis des Servers anwenden: gemeinsamer Stand (nur mit gespeicherter
+  // MEp) und Ergebnisanzeige.
+  function ergebnisseAnwenden(e) {
+    letztes = e;
+    if (e.vorhanden) {
+      setzeModus(Boolean(e.ihkVeranlasst));
+      zeichneAuswahl(e.auswahl);
+      // Eine eigene, noch nicht bestätigte Wahl nicht zurückdrehen.
+      if (!bereichAuftrag) waehle(e.teilgebiet);
+    }
+    zeichneErgebnis();
+  }
+
+  function zeichneErgebnis() {
+    const e = letztes;
+    if (!e) return;
+
     const muendlich = root.querySelector('.mep-muendlich-wert');
-    if (muendlich) muendlich.textContent = data.muendlich === null ? '–' : data.muendlich;
+    if (muendlich) muendlich.textContent = e.muendlich === null ? '–' : e.muendlich;
 
+    // Solange die eigene Bereichswahl noch unterwegs ist (z. B. ohne
+    // Verbindung), gehört das letzte Ergebnis zum vorherigen Bereich: Statt
+    // veralteter Zahlen steht "…", bis der Server neu gerechnet hat.
+    const wartet = Boolean(bereichAuftrag);
+
+    // Ohne gespeicherte MEp gibt es noch kein Ergebnis: die schriftlichen
+    // Punkte des hier vorgewählten Bereichs zeigen.
+    const gewaehlt = gewaehlteOption();
+    const vorgewaehlt = gewaehlt && gewaehlt.dataset.schriftlich !== '' ? gewaehlt.dataset.schriftlich : null;
+    const schriftlich = e.vorhanden && !wartet ? e.schriftlich : vorgewaehlt;
     const schr = root.querySelector('.mep-schriftlich-wert');
-    if (schr) schr.textContent = data.schriftlich === null ? '–' : data.schriftlich;
+    if (schr) schr.textContent = schriftlich === null ? '–' : schriftlich;
 
+    const wirksam = e.wirksam && !wartet;
     const bereich = root.querySelector('.mep-bereich-nach');
     if (bereich) {
-      bereich.textContent = data.wirksam ? data.bereichNachMep : '–';
-      const bestanden = data.wirksam && data.bereichBestanden;
+      bereich.textContent = wartet && e.wirksam ? '…' : wirksam ? e.bereichNachMep : '–';
+      const bestanden = wirksam && e.bereichBestanden;
       bereich.classList.toggle('bestanden', Boolean(bestanden));
-      bereich.classList.toggle('durchgefallen', Boolean(data.wirksam && !bestanden));
+      bereich.classList.toggle('durchgefallen', Boolean(wirksam && !bestanden));
     }
 
     const status = root.querySelector('.mep-status');
     if (status) {
       // Text und Klasse liefert der Server (mepStatus()).
       for (const k of ['bestanden', 'offen', 'durchgefallen']) {
-        status.classList.toggle(k, data.statusKlasse === k);
+        status.classList.toggle(k, !wartet && e.statusKlasse === k);
       }
       const txt = status.querySelector('.mep-status-text');
-      if (txt) txt.textContent = data.statusText;
+      if (txt) txt.textContent = wartet && e.wirksam ? '…' : e.statusText;
     }
 
     // Option "auf Veranlassung der IHK": abwählbar nur, solange der gewählte
     // Bereich auch regulär zulässig ist.
-    const ihkBox = document.getElementById('mep-ihk');
-    if (ihkBox) ihkBox.disabled = Boolean(data.ihkErzwungen);
-    const ihkErzwungen = document.querySelector('.mep-ihk-erzwungen');
-    if (ihkErzwungen) ihkErzwungen.hidden = !data.ihkErzwungen;
+    if (ihkBox) ihkBox.disabled = Boolean(e.ihkErzwungen);
+    if (ihkErzwungen) ihkErzwungen.hidden = !e.ihkErzwungen;
 
-    // Nach erfolgreichem Speichern existiert eine MEP: Löschen anbieten.
-    const loeschen = document.querySelector('.mep-loeschen');
-    if (loeschen) loeschen.hidden = false;
+    // Löschen gibt es nur, solange eine MEp gespeichert ist.
+    if (loeschen) loeschen.hidden = !e.vorhanden;
   }
 
-  function leseZeilen() {
-    const zeilen = [];
-    root.querySelectorAll('.fg-zeile').forEach((row) => {
-      const thema = row.querySelector('.fg-thema');
-      const begr = row.querySelector('.fg-begruendung');
-      zeilen.push({
-        thema: thema ? thema.value : '',
-        begruendung: begr ? begr.value : '',
-        skala: row.dataset.skala || '',
-      });
-    });
-    return zeilen;
+  // Kurze Mitteilungen über das, was andere am Bogen umgestellt haben. Je Art
+  // bleibt nur die neueste stehen.
+  const notizen = {};
+  function notiz(art, text) {
+    if (notizen[art]) notizen[art].remove();
+    notizen[art] = live.zeigeHinweis(text);
   }
 
-  function nummeriere() {
-    root.querySelectorAll('.fg-zeile .fg-zeile-nr .fg-nr').forEach((el, i) => {
-      el.textContent = i + 1;
-    });
+  function nameVon(d) {
+    return (d.von && d.von.name) || 'Jemand';
   }
 
-  async function speichere() {
-    const teilgebiet = gewaehltesTeilgebiet();
-    if (!teilgebiet) return;
-    zeigeStatus('Speichern …');
-    try {
-      const res = await fetch(feldUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ teilgebiet, zeilen: leseZeilen(), ihkVeranlasst }),
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      ergebnisseAnwenden(await res.json());
-      zeigeStatus('Gespeichert.');
-    } catch (err) {
-      zeigeStatus('Nicht gespeichert – bitte erneut versuchen.', true);
-    }
-  }
-
-  // Neues Zeilen-Element (entspricht dem Server-Markup).
-  function neueZeile() {
-    const tr = document.createElement('tr');
-    tr.className = 'fg-zeile';
-    tr.dataset.skala = '';
-    const skalaButtons = Array.from(root.querySelectorAll('.fg-zeile:first-child .fg-skala-btn'))
-      .map((b) => `<button type="button" class="fg-skala-btn" data-skala="${b.dataset.skala}" title="${b.title || b.dataset.tip || ''}">${b.textContent}</button>`)
-      .join('');
-    tr.innerHTML =
-      '<td class="fg-zeile-nr"><span class="fg-nr"></span>' +
-        '<button type="button" class="fg-zeile-del" title="Zeile löschen" aria-label="Zeile löschen">✕</button></td>' +
-      '<td class="fg-zelle"><textarea class="fg-thema" rows="1"></textarea></td>' +
-      '<td class="fg-zelle"><textarea class="fg-begruendung" rows="1"></textarea></td>' +
-      '<td class="fg-skala-zelle"><div class="fg-skala-wahl" role="group" aria-label="Bewertung">' + skalaButtons + '</div></td>';
-    return tr;
-  }
-
-  function fuegeZeileHinzu(fokus) {
-    const koerper = root.querySelector('.fg-zeilen');
-    const tr = neueZeile();
-    koerper.appendChild(tr);
-    nummeriere();
-    const ta = tr.querySelector('.fg-thema');
-    autoGrow(ta);
-    if (fokus && ta) ta.focus();
-    return tr;
-  }
-
-  // Initiales Auto-Grow.
-  root.querySelectorAll('.fg-thema, .fg-begruendung').forEach(autoGrow);
-
-  root.addEventListener('input', (ev) => {
-    const el = ev.target;
-    if (el.classList && (el.classList.contains('fg-thema') || el.classList.contains('fg-begruendung'))) {
-      autoGrow(el);
-    }
+  const live = window.ProtokollLive.starte({
+    root,
+    ergebnisAnwenden: ergebnisseAnwenden,
+    // Die erste Zeile legt die MEp an – mit dem hier gewählten Bereich und Modus.
+    anlegenDaten() {
+      const gewaehlt = gewaehlteOption();
+      return { teilgebiet: gewaehlt ? gewaehlt.value : null, ihkVeranlasst: istIhk() };
+    },
+    ereignisse: {
+      bereich(d, eigenes) {
+        if (!eigenes) notiz('bereich', `${nameVon(d)} hat als Bereich „${d.name}“ gewählt.`);
+      },
+      option(d, eigenes) {
+        if (eigenes) return;
+        notiz(
+          'option',
+          `${nameVon(d)} hat „MEp auf Veranlassung der IHK“ ${d.ihkVeranlasst ? 'gewählt' : 'abgewählt'}.`
+        );
+      },
+      'mep-geloescht'(d, eigenes) {
+        if (!eigenes) notiz('geloescht', `${nameVon(d)} hat die MEp gelöscht (Bereichswahl und Protokoll).`);
+      },
+    },
   });
 
-  // Verlassen eines Textfeldes: speichern.
+  // Die Formulare (Option, Löschen) nennen dem Server diesen Tab, damit er die
+  // eigene Umstellung nicht als die eines anderen meldet.
+  for (const form of document.querySelectorAll('.mep-ihk-option, .mep-loeschen')) {
+    form.action = `${form.getAttribute('action')}?client=${live.clientId}`;
+  }
+
+  // Die eigene Bereichswahl ist beim Server angekommen (oder abgelehnt): Jetzt
+  // gilt wieder, was der Server zuletzt gemeldet hat.
+  function bereichErledigt(auftrag) {
+    if (bereichAuftrag !== auftrag) return;
+    bereichAuftrag = null;
+    if (letztes) ergebnisseAnwenden(letztes);
+  }
+
+  // Bereichswahl: sofort speichern. Ohne gespeicherte MEp legt die Wahl sie an.
   root.addEventListener('change', (ev) => {
-    const el = ev.target;
-    if (el.classList && (el.classList.contains('fg-thema') || el.classList.contains('fg-begruendung'))) {
-      speichere();
-    }
-    // Bereichswechsel: sofort speichern (überschreibt den Bereich).
-    if (el.name === 'mep-teilgebiet') {
-      speichere();
-    }
-  });
-
-  // Enter im Thema/Begründung: neue Zeile (Shift+Enter = Umbruch).
-  root.addEventListener('keydown', (ev) => {
-    const el = ev.target;
-    if (ev.key !== 'Enter' || ev.shiftKey) return;
-    if (!el.classList || !(el.classList.contains('fg-thema') || el.classList.contains('fg-begruendung'))) return;
-    ev.preventDefault();
-    speichere();
-    fuegeZeileHinzu(true);
-  });
-
-  // Klicks: +Zeile und Skala-Buttons.
-  root.addEventListener('click', (ev) => {
-    const add = ev.target.closest('.fg-zeile-add');
-    if (add) {
-      fuegeZeileHinzu(true);
-      return;
-    }
-    const del = ev.target.closest('.fg-zeile-del');
-    if (del) {
-      const row = del.closest('.fg-zeile');
-      const koerper = row.closest('.fg-zeilen');
-      if (koerper.querySelectorAll('.fg-zeile').length <= 1) {
-        row.querySelectorAll('textarea').forEach((t) => { t.value = ''; autoGrow(t); });
-        row.dataset.skala = '';
-      } else {
-        row.remove();
-      }
-      nummeriere();
-      speichere();
-      return;
-    }
-    const skalaBtn = ev.target.closest('.fg-skala-btn');
-    if (skalaBtn) {
-      const row = skalaBtn.closest('.fg-zeile');
-      const wert = skalaBtn.dataset.skala;
-      row.dataset.skala = row.dataset.skala === wert ? '' : wert;
-      speichere();
-    }
+    if (ev.target.name !== 'mep-teilgebiet') return;
+    const teilgebiet = ev.target.value;
+    const auftrag = {
+      typ: 'frei',
+      schluessel: 'bereich',
+      baue: () => ({ url: `${live.basisUrl}/bereich`, daten: { teilgebiet, ihkVeranlasst: istIhk() } }),
+      fertig() {
+        bereichErledigt(auftrag);
+      },
+      abgelehnt(status, daten) {
+        live.zeigeFehler(`Bereich nicht gespeichert: ${(daten && daten.error) || `Fehler ${status}`}`);
+        bereichErledigt(auftrag);
+      },
+    };
+    bereichAuftrag = auftrag;
+    live.reihe(auftrag);
+    zeichneErgebnis();
   });
 })();

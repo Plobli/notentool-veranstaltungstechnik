@@ -160,7 +160,7 @@ CREATE INDEX IF NOT EXISTS idx_fachgespraech_zeile_bereich
 -- Mündliche Ergänzungsprüfung (§20 Abs. 3 VfAusbV). Auf Antrag des Prüflings
 -- kann GENAU EIN schriftlicher Prüfungsbereich (< ausreichend), in dem die MEP
 -- den Ausschlag geben kann, mündlich ergänzt werden. Bewertet wird – wie beim
--- Fachgespräch – über eine Liste von Protokoll-Zeilen (JSON in `protokoll`);
+-- Fachgespräch – über eine Liste von Protokoll-Zeilen (Tabelle mep_zeile);
 -- die mündlichen Punkte (0–100) gehen mit dem schriftlichen Ergebnis dieses
 -- Bereichs im Verhältnis 2:1 in einen neuen Bereichswert ein.
 --
@@ -172,11 +172,37 @@ CREATE INDEX IF NOT EXISTS idx_fachgespraech_zeile_bereich
 -- obwohl sie für das Bestehen in diesem Termin NICHT den Ausschlag geben kann.
 -- Sie dient der Anrechnung des Bereichs bei einer späteren Wiederholung; dann
 -- ist jeder schriftliche Bereich < ausreichend wählbar. 0 = reguläre MEP.
+--
+-- `protokoll` ist die alte Ablage der Protokoll-Zeilen (JSON-Liste). Die Zeilen
+-- liegen jetzt in mep_zeile; die Spalte bleibt als Rückfalloption erhalten und
+-- wird bei jeder Änderung mitgeschrieben (wie beim Fachgespräch).
 CREATE TABLE IF NOT EXISTS mep_bewertung (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   pruefling_id INTEGER NOT NULL REFERENCES pruefling(id) ON DELETE CASCADE,
   teilgebiet TEXT NOT NULL,
-  protokoll TEXT,
+  protokoll TEXT,                    -- Spiegel der Zeilen als JSON (Rückfalloption)
   ihk_veranlasst INTEGER NOT NULL DEFAULT 0,
   UNIQUE(pruefling_id)
 );
+
+-- Protokoll-Zeilen der MEp: Aufbau und Bedeutung der Spalten wie
+-- fachgespraech_zeile. Eine MEp hat nur eine Zeilenliste; `kriterium_key` ist
+-- deshalb immer 'mep'. Zeilen gibt es nur, solange der Prüfling einen
+-- Datensatz in mep_bewertung hat (er trägt den gewählten Bereich).
+CREATE TABLE IF NOT EXISTS mep_zeile (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pruefling_id INTEGER NOT NULL REFERENCES pruefling(id) ON DELETE CASCADE,
+  kriterium_key TEXT NOT NULL DEFAULT 'mep',
+  position INTEGER NOT NULL,
+  thema TEXT NOT NULL DEFAULT '',
+  begruendung TEXT NOT NULL DEFAULT '',
+  skala TEXT NOT NULL DEFAULT '',
+  version INTEGER NOT NULL DEFAULT 1,
+  thema_version INTEGER NOT NULL DEFAULT 1,
+  begruendung_version INTEGER NOT NULL DEFAULT 1,
+  skala_version INTEGER NOT NULL DEFAULT 1,
+  geaendert_von INTEGER REFERENCES user(id) ON DELETE SET NULL,
+  geaendert_am TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_mep_zeile_bereich
+  ON mep_zeile(pruefling_id, kriterium_key, position, id);

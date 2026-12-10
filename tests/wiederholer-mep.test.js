@@ -32,6 +32,7 @@ test.after(() => {
 
 const { ladeTerminErgebnisse, finaleTeilpunkteVon } = require('../src/lib/termin-ergebnisse');
 const { FACHGESPRAECH_KRITERIEN } = require('../src/lib/fachgespraech-struktur');
+const { mepZeilen, MEP_KRITERIUM } = require('../src/lib/protokoll-zeilen');
 
 function termin(db, name) {
   return db.prepare('INSERT INTO pruefungstermin (name, slug) VALUES (?, ?)').run(name, name).lastInsertRowid;
@@ -55,12 +56,17 @@ function fachgespraech(db, prueflingId, punkte) {
   );
   for (const k of FACHGESPRAECH_KRITERIEN) ins.run(prueflingId, k.key, punkte);
 }
-// MEP mit Protokoll-Zeilen; skalen = Liste von Skala-Keys.
+// MEP mit Protokoll-Zeilen; skalen = Liste von Skala-Keys. Die Zeilen liegen in
+// mep_zeile, mep_bewertung.protokoll ist deren Spiegel.
 function mep(db, prueflingId, teilgebiet, skalen, ihk) {
-  const protokoll = JSON.stringify(skalen.map((s) => ({ thema: 'Thema', begruendung: '', skala: s })));
-  db.prepare(
-    'INSERT INTO mep_bewertung (pruefling_id, teilgebiet, protokoll, ihk_veranlasst) VALUES (?, ?, ?, ?)'
-  ).run(prueflingId, teilgebiet, protokoll, ihk ? 1 : 0);
+  db.prepare('INSERT INTO mep_bewertung (pruefling_id, teilgebiet, ihk_veranlasst) VALUES (?, ?, ?)')
+    .run(prueflingId, teilgebiet, ihk ? 1 : 0);
+  mepZeilen.ersetze(db, {
+    prueflingId,
+    kriterium: MEP_KRITERIUM,
+    zeilen: skalen.map((s) => ({ thema: 'Thema', begruendung: '', skala: s })),
+  });
+  mepZeilen.spiegele(db, prueflingId, MEP_KRITERIUM);
 }
 // 65 mündlich: (10 + 7,5 + 5 + 5 + 5) × 10 / 5.
 const SKALEN_65 = ['pp', 'p', 'null', 'null', 'null'];

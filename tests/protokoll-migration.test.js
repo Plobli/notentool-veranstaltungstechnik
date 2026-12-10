@@ -14,6 +14,8 @@
 //   - nach einem Zurückrollen auf den alten Programmstand werden dessen
 //     Eingaben beim nächsten Start übernommen,
 //   - gelöschte Zeilen tauchen nicht wieder auf.
+// Das gilt für das Fachgespräch (fachgespraech_zeile) wie für die MEp
+// (mep_zeile).
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -31,8 +33,10 @@ const { leseAbzug, alsJson } = require('./hilfe/abzug');
 const vergleich = require('./fixtures/vor-migration.json');
 
 const { getDb, closeDb } = require('../src/db');
-const { fachgespraechZeilen } = require('../src/lib/protokoll-zeilen');
+const { fachgespraechZeilen, mepZeilen, MEP_KRITERIUM } = require('../src/lib/protokoll-zeilen');
 const { ladeFachgespraechDatenVon, fachgespraechErgebnis } = require('../src/lib/fachgespraech-daten');
+const { ladeTerminErgebnisse } = require('../src/lib/termin-ergebnisse');
+const { bereichPunkte } = require('../src/lib/fachgespraech-protokoll');
 
 // Inhalt der alten Spalten, roh (ohne die App).
 function leseAlteSpalten(dbDatei) {
@@ -57,6 +61,17 @@ function kern(z) {
 function neustart() {
   closeDb();
   return getDb();
+}
+
+// Die MEp-Zeilen eines Prüflings.
+function mepZeilenVon(db, prueflingId) {
+  return mepZeilen.ladeFuerPruefling(db, prueflingId)[MEP_KRITERIUM] || [];
+}
+
+// Die alte MEp-Spalte eines Prüflings (undefined ohne MEp).
+function mepSpalte(db, prueflingId) {
+  const row = db.prepare('SELECT protokoll FROM mep_bewertung WHERE pruefling_id = ?').get(prueflingId);
+  return row ? row.protokoll : undefined;
 }
 
 let ids;
@@ -102,6 +117,26 @@ test('Zeilen, Override und Bogen-Ergebnis entsprechen dem alten JSON', () => {
   }
 });
 
+test('MEp: Zeilen und mündliche Punkte entsprechen dem alten JSON', () => {
+  const db = getDb();
+  let mitMep = 0;
+  for (const [name, alt] of Object.entries(vergleich.alt.prueflinge)) {
+    const zeilen = mepZeilenVon(db, ids.prueflinge[name]);
+    if (!alt.mep) {
+      assert.deepEqual(zeilen, [], `${name}: keine MEp, keine Zeilen`);
+      continue;
+    }
+    mitMep += 1;
+    assert.deepEqual(zeilen.map(kern), alt.mep.protokoll, `${name}: Zeilen`);
+    const muendlich = zeilen.some((z) => z.skala !== '') ? bereichPunkte(zeilen) : null;
+    assert.equal(muendlich, alt.mep.muendlich, `${name}: mündliche Punkte`);
+    for (const z of zeilen) assert.deepEqual(z.v, { thema: 1, begruendung: 1, skala: 1 });
+  }
+  // Die Testdaten enthalten bewertete, unbewertete und leere MEp.
+  assert.ok(mitMep >= 3);
+  assert.deepEqual(mepZeilen.abweichungen(db), []);
+});
+
 test('migrierte Zeilen sind fortlaufend nummeriert und beginnen mit Version 1', () => {
   const db = getDb();
   const zeilen = fachgespraechZeilen.ladeFuerPruefling(db, ids.prueflinge.Anna);
@@ -119,11 +154,16 @@ test('die alte Spalte bleibt Byte für Byte erhalten', () => {
 
 test('ein zweiter Start übernimmt nichts und lässt die Zeilen unangetastet', () => {
   const zeilenVorher = getDb().prepare('SELECT * FROM fachgespraech_zeile ORDER BY id').all();
+  const mepVorher = getDb().prepare('SELECT * FROM mep_zeile ORDER BY id').all();
   assert.ok(zeilenVorher.length > 0);
+  assert.ok(mepVorher.length > 0);
   const db = neustart();
   assert.deepEqual(db.prepare('SELECT * FROM fachgespraech_zeile ORDER BY id').all(), zeilenVorher);
+  assert.deepEqual(db.prepare('SELECT * FROM mep_zeile ORDER BY id').all(), mepVorher);
   assert.deepEqual(fachgespraechZeilen.gleicheAb(db), []);
   assert.deepEqual(fachgespraechZeilen.abweichungen(db), []);
+  assert.deepEqual(mepZeilen.gleicheAb(db), []);
+  assert.deepEqual(mepZeilen.abweichungen(db), []);
   assert.deepEqual(leseAlteSpalten(datei), vorher);
 });
 
@@ -241,7 +281,72 @@ test('Bewertungen ohne zugehörigen Prüfling werden übersprungen', () => {
   roh.pragma('foreign_keys = OFF');
   roh.prepare("INSERT INTO fachgespraech_bewertung (pruefling_id, kriterium_key, protokoll) VALUES (9999, 'planung', ?)")
     .run(JSON.stringify([{ thema: 'verwaist', begruendung: '', skala: 'p' }]));
+  roh.prepare("INSERT INTO mep_bewertung (pruefling_id, teilgebiet, protokoll) VALUES (9998, 'planung', ?)")
+    .run(JSON.stringify([{ thema: 'verwaist', begruendung: '', skala: 'p' }]));
   roh.close();
   const db = getDb();
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM fachgespraech_zeile WHERE pruefling_id = 9999').get().n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM mep_zeile WHERE pruefling_id = 9998').get().n, 0);
+  // Der verwaiste Datensatz selbst bleibt, wie er ist.
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM mep_bewertung WHERE pruefling_id = 9998').get().n, 1);
+});
+
+// --- MEp: Spiegel, Löschen und Zurückrollen ---
+
+test('MEp: nach jeder Änderung stimmt die alte Spalte mit den Zeilen überein (Spiegel)', () => {
+  let db = getDb();
+  const bernd = ids.prueflinge.Bernd;
+  const vorherZeilen = mepZeilenVon(db, bernd);
+  const neu = mepZeilen.anlegen(db, { prueflingId: bernd, kriterium: MEP_KRITERIUM });
+  // Eine leere Zeile ändert die Spalte nicht (leere Zeilen stehen dort nie).
+  assert.deepEqual(JSON.parse(mepSpalte(db, bernd)), vorherZeilen.map(kern));
+  mepZeilen.aendereFeld(db, { prueflingId: bernd, zeileId: neu.id, feld: 'thema', wert: 'Nachfrage', basis: 1 });
+  mepZeilen.aendereFeld(db, { prueflingId: bernd, zeileId: neu.id, feld: 'skala', wert: 'pp', basis: 1 });
+  mepZeilen.ordne(db, { prueflingId: bernd, kriterium: MEP_KRITERIUM, ids: [neu.id] });
+
+  const erwartet = [{ thema: 'Nachfrage', begruendung: '', skala: 'pp' }, ...vorherZeilen.map(kern)];
+  assert.deepEqual(JSON.parse(mepSpalte(db, bernd)), erwartet);
+  assert.deepEqual(mepZeilen.abweichungen(db), []);
+  // Teilgebiet und Option bleiben vom Spiegel unberührt.
+  const alt = vorher.mep.find((m) => m.pruefling_id === bernd);
+  const jetzt = db.prepare('SELECT teilgebiet, ihk_veranlasst FROM mep_bewertung WHERE pruefling_id = ?').get(bernd);
+  assert.deepEqual(jetzt, { teilgebiet: alt.teilgebiet, ihk_veranlasst: alt.ihk_veranlasst });
+
+  // Die Auswertung rechnet mit den Zeilen.
+  const termin = db.prepare('SELECT pruefungstermin_id AS id FROM pruefling WHERE id = ?').get(bernd).id;
+  const eintrag = ladeTerminErgebnisse(db, termin).find((z) => z.pruefling.id === bernd);
+  assert.equal(eintrag.mep.muendlich, bereichPunkte(erwartet));
+
+  db = neustart();
+  assert.deepEqual(mepZeilen.gleicheAb(db), []);
+  assert.equal(mepZeilenVon(db, bernd)[0].id, neu.id);
+});
+
+test('MEp: nach einem Zurückrollen werden Eingaben des alten Programmstands übernommen', () => {
+  let db = getDb();
+  const clara = ids.prueflinge.Clara;
+  const bernd = ids.prueflinge.Bernd;
+  const berndVorher = mepZeilenVon(db, bernd).map((z) => z.id);
+  const alteListe = [{ thema: 'Im alten Stand geändert', begruendung: '', skala: 'mm' }];
+  db.prepare('UPDATE mep_bewertung SET protokoll = ? WHERE pruefling_id = ?').run(JSON.stringify(alteListe), clara);
+  assert.deepEqual(mepZeilen.abweichungen(db).map((a) => a.prueflingId), [clara]);
+
+  db = neustart();
+  assert.deepEqual(mepZeilenVon(db, clara).map(kern), alteListe);
+  assert.deepEqual(mepZeilenVon(db, bernd).map((z) => z.id), berndVorher);
+  assert.deepEqual(mepZeilen.abweichungen(db), []);
+});
+
+test('MEp: vom alten Programmstand gelöscht – die Zeilen verschwinden beim nächsten Start', () => {
+  let db = getDb();
+  const clara = ids.prueflinge.Clara;
+  assert.ok(mepZeilenVon(db, clara).length > 0);
+  // Der alte Programmstand löscht nur den Datensatz; die Zeilentabelle kennt er nicht.
+  db.prepare('DELETE FROM mep_bewertung WHERE pruefling_id = ?').run(clara);
+  db = neustart();
+  assert.deepEqual(mepZeilenVon(db, clara), []);
+  // Eine später neu angelegte MEp beginnt leer.
+  db.prepare("INSERT INTO mep_bewertung (pruefling_id, teilgebiet) VALUES (?, 'planung')").run(clara);
+  db = neustart();
+  assert.deepEqual(mepZeilenVon(db, clara), []);
 });

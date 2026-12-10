@@ -27,7 +27,8 @@ const {
 } = require('./schriftlich-scoring');
 const { berechneFachgespraech } = require('./fachgespraech-scoring');
 const { ladeFachgespraechDaten } = require('./fachgespraech-daten');
-const { ladeZeilenListe, bereichPunkte } = require('./fachgespraech-protokoll');
+const { bereichPunkte } = require('./fachgespraech-protokoll');
+const { mepZeilen, MEP_KRITERIUM } = require('./protokoll-zeilen');
 const { berechneGesamtAlles } = require('./gesamt-scoring');
 
 // Effektive Fragenanzahl je konfigurierbarem Teilgebiet (gespeichert oder Default).
@@ -106,8 +107,9 @@ function ladeMep(db, prueflingIds) {
        WHERE pruefling_id IN (${prueflingIds.map(() => '?').join(',')})`
     )
     .all(...prueflingIds);
+  const zeilenJePruefling = mepZeilen.ladeFuerPrueflinge(db, rows.map((r) => r.pruefling_id));
   for (const row of rows) {
-    const zeilen = ladeZeilenListe(row.protokoll);
+    const zeilen = zeilenJePruefling.get(row.pruefling_id)[MEP_KRITERIUM] || [];
     const bewertet = zeilen.some((z) => z.skala !== '');
     byPruefling.set(row.pruefling_id, {
       teilgebiet: row.teilgebiet,

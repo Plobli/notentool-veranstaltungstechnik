@@ -49,9 +49,9 @@ docker cp $(docker compose ps -q app):/app/data/backup.sqlite ./backup-$(date +%
 
 ## Gleichzeitige Bearbeitung
 
-Am Fachgesprächsbogen können mehrere Prüfer gleichzeitig arbeiten. Jede
-Protokoll-Zeile hat eine eigene ID; gespeichert wird je Feld, und Änderungen
-anderer erscheinen ohne Neuladen (Server-Sent Events).
+Am Fachgesprächsbogen und am MEp-Bogen können mehrere Prüfer gleichzeitig
+arbeiten. Jede Protokoll-Zeile hat eine eigene ID; gespeichert wird je Feld, und
+Änderungen anderer erscheinen ohne Neuladen (Server-Sent Events).
 
 - Ändern zwei Prüfer dasselbe Feld, gilt der spätere Eintrag. Wer dabei seinen
   Text verliert, bekommt ihn in einem Hinweis zum Kopieren zurück.
@@ -62,9 +62,10 @@ anderer erscheinen ohne Neuladen (Server-Sent Events).
 - Ein Reverse-Proxy darf den Ereignis-Strom (`…/events`,
   `Content-Type: text/event-stream`) nicht puffern. Caddy erkennt das von
   selbst, am `Caddyfile` ist dafür nichts einzustellen.
-- Die frühere Ablage (`fachgespraech_bewertung.protokoll`, JSON) wird bei jeder
-  Änderung mitgeschrieben. Ein älterer Programmstand findet dort den aktuellen
-  Stand; was er dort ändert, übernimmt der nächste Start des neuen Stands.
+- Die frühere Ablage (`fachgespraech_bewertung.protokoll` und
+  `mep_bewertung.protokoll`, JSON) wird bei jeder Änderung mitgeschrieben. Ein
+  älterer Programmstand findet dort den aktuellen Stand; was er dort ändert,
+  übernimmt der nächste Start des neuen Stands.
 
 ## Aufbau
 

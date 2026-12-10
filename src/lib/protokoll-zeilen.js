@@ -8,7 +8,8 @@
 //
 // Der Speicher ist über die Tabelle parametrisiert, weil Fachgespräch und MEp
 // dieselbe Protokoll-Logik nutzen (erzeugeZeilenSpeicher). Zeilen gehören zu
-// einem Prüfling und einem Kriterium (Fachgespräch: die fünf Bereiche).
+// einem Prüfling und einem Kriterium (Fachgespräch: die fünf Bereiche; MEp:
+// immer 'mep').
 //
 // Konfliktregel (siehe aendereFeld): Der Client schickt mit jeder Änderung die
 // Feldversion, die er kannte (`basis`). Hat sich das Feld seither geändert,
@@ -80,7 +81,10 @@ function kern(z) {
 // alteProtokolle(db):
 //   liefert [{ prueflingId, kriterium, protokoll }] aus der alten Spalte – nur
 //   für Prüflinge, die es noch gibt.
-function erzeugeZeilenSpeicher({ tabelle, spiegel, alteProtokolle }) {
+// vorAbgleich(db):
+//   optional; läuft zu Beginn von gleicheAb (z. B. Zeilen entfernen, deren
+//   Datensatz ein älterer Programmstand gelöscht hat).
+function erzeugeZeilenSpeicher({ tabelle, spiegel, alteProtokolle, vorAbgleich }) {
   // Alle Zeilen eines Kriteriums in Anzeigereihenfolge (rohe DB-Zeilen).
   function rowsVon(db, prueflingId, kriterium) {
     return db
@@ -278,6 +282,7 @@ function erzeugeZeilenSpeicher({ tabelle, spiegel, alteProtokolle }) {
   // vorher, nachher }] (Anzahl nicht leerer Zeilen).
   function gleicheAb(db) {
     return db.transaction(() => {
+      if (vorAbgleich) vorAbgleich(db);
       const uebernommen = [];
       for (const alt of alteProtokolle(db)) {
         const soll = ladeZeilenListe(alt.protokoll);
@@ -361,9 +366,42 @@ const fachgespraechZeilen = erzeugeZeilenSpeicher({
   },
 });
 
+// --- MEp: Zeilen in mep_zeile (eine Liste je Prüfling, Kriterium 'mep'),
+//     Spiegel in mep_bewertung.protokoll ---
+
+// Das eine Kriterium der MEp-Zeilen.
+const MEP_KRITERIUM = 'mep';
+
+const mepZeilen = erzeugeZeilenSpeicher({
+  tabelle: 'mep_zeile',
+  // Der Datensatz in mep_bewertung trägt den gewählten Bereich und entsteht
+  // vor der ersten Zeile (siehe mep.routes.js) – hier wird er nur fortgeschrieben.
+  spiegel(db, prueflingId, kriterium, protokoll) {
+    db.prepare('UPDATE mep_bewertung SET protokoll = ? WHERE pruefling_id = ?').run(protokoll, prueflingId);
+  },
+  alteProtokolle(db) {
+    return db
+      .prepare(
+        `SELECT m.pruefling_id AS prueflingId, '${MEP_KRITERIUM}' AS kriterium, m.protokoll
+           FROM mep_bewertung m
+           JOIN pruefling p ON p.id = m.pruefling_id
+          ORDER BY m.pruefling_id`
+      )
+      .all();
+  },
+  // Zeilen ohne MEp-Datensatz: Die MEp wurde von einem älteren Programmstand
+  // gelöscht, der die Zeilentabelle nicht kennt. Sie dürfen bei einer später
+  // neu angelegten MEp nicht wieder auftauchen.
+  vorAbgleich(db) {
+    db.prepare('DELETE FROM mep_zeile WHERE pruefling_id NOT IN (SELECT pruefling_id FROM mep_bewertung)').run();
+  },
+});
+
 module.exports = {
   ZEILEN_FELDER,
+  MEP_KRITERIUM,
   pruefeFeldwert,
   erzeugeZeilenSpeicher,
   fachgespraechZeilen,
+  mepZeilen,
 };

@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 const { slugify, eindeutigerSlug } = require('./lib/slug');
-const { fachgespraechZeilen } = require('./lib/protokoll-zeilen');
+const { fachgespraechZeilen, mepZeilen } = require('./lib/protokoll-zeilen');
 
 let dbInstance = null;
 
@@ -116,6 +116,7 @@ function migriere(db) {
   // übernehmen, wo beide voneinander abweichen (erster Start nach der
   // Umstellung oder nach einem Zurückrollen). Die JSON-Spalte bleibt erhalten.
   meldeUebernahme('Fachgespräch', fachgespraechZeilen.gleicheAb(db));
+  meldeUebernahme('MEp', mepZeilen.gleicheAb(db));
 
   // Partieller Unique-Index für den finalen Bogen: garantiert genau eine
   // finale Zeile je (Prüfling, Teilgebiet, Feld) trotz NULL-Semantik von UNIQUE,

@@ -64,7 +64,7 @@
   // opt.konfliktText       optional (konflikt) => { text, wert }|null – Hinweis
   //                        für bogen-spezifische Konflikte
   //
-  // Rückgabe: { clientId, reihe(auftrag), zeigeHinweis(text, wert),
+  // Rückgabe: { clientId, basisUrl, reihe(auftrag), zeigeHinweis(text, wert),
   //             zeigeFehler(text), meldeFokus() }
   function starte(opt) {
     const root = opt.root;
@@ -410,14 +410,16 @@
       zeigeMeldung(text, true);
     }
 
-    // Hinweis mit einem verlorenen Wert zum Kopieren. Bleibt stehen, bis er
-    // geschlossen wird – der Text darin existiert sonst nirgends mehr.
+    // Hinweis, auf Wunsch mit einem verlorenen Wert zum Kopieren. Bleibt
+    // stehen, bis er geschlossen wird – der Text darin existiert sonst nirgends
+    // mehr. Mit `schluessel` erscheint derselbe Hinweis nur einmal. Rückgabe:
+    // die Karte (oder null, wenn der Hinweis schon gezeigt wurde).
     const gezeigteHinweise = new Set();
     let hinweisBox = null;
     function zeigeHinweis(text, wert, schluessel) {
       if (schluessel) {
         const key = `${schluessel}|${wert}`;
-        if (gezeigteHinweise.has(key)) return;
+        if (gezeigteHinweise.has(key)) return null;
         gezeigteHinweise.add(key);
       }
       if (!hinweisBox) {
@@ -459,6 +461,7 @@
       aktionen.appendChild(schliessen);
       karte.appendChild(aktionen);
       hinweisBox.appendChild(karte);
+      return karte;
     }
 
     // Kopiert Text in die Zwischenablage; ohne Zugriff (kein HTTPS) wird der
@@ -660,6 +663,15 @@
       if (a.typ === 'loeschen') {
         lokalGeloescht.delete(zustandVon(a.tr).id);
         zeigeFehler(`Nicht gelöscht: ${grund}`);
+        return;
+      }
+      if (a.typ === 'anlegen') {
+        // Die Zeile bleibt mit ihrem Text in der Seite stehen; die nächste
+        // Eingabe darin versucht das Anlegen erneut.
+        const z = zustandVon(a.tr);
+        z.angefordert = false;
+        z.anlageId = null;
+        zeigeFehler(`Nicht gespeichert: ${grund}`);
         return;
       }
       if (a.typ === 'feld' && status === 410) {

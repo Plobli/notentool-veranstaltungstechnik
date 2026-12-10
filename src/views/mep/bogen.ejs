@@ -20,16 +20,16 @@
       MEp auf Veranlassung der IHK (Anrechnung bei Wiederholung)
     </label>
     <noscript><button type="submit" class="btn">Übernehmen</button></noscript>
-    <% if (ihk) { %>
-      <p class="hinweis mep-ihk-hinweis">
-        Diese MEp ändert das Bestehen in diesem Termin <strong>nicht</strong>. Wählbar ist jeder
-        schriftliche Bereich unter 50 Punkten. Erreicht der Bereich nach der MEp mindestens
-        50 Punkte, wird er bei einer Wiederholung angerechnet.
-        <span class="mep-ihk-erzwungen" <%= ihkErzwungen ? '' : 'hidden' %>>
-          Der gewählte Bereich ist nur über diese Option zulässig, deshalb lässt sie sich nicht abwählen.
-        </span>
-      </p>
-    <% } %>
+    <%# Immer im Dokument: mep-calc.js blendet den Hinweis ein, wenn ein anderer
+        Prüfer die Option umstellt. %>
+    <p class="hinweis mep-ihk-hinweis" <%= ihk ? '' : 'hidden' %>>
+      Diese MEp ändert das Bestehen in diesem Termin <strong>nicht</strong>. Wählbar ist jeder
+      schriftliche Bereich unter 50 Punkten. Erreicht der Bereich nach der MEp mindestens
+      50 Punkte, wird er bei einer Wiederholung angerechnet.
+      <span class="mep-ihk-erzwungen" <%= ihkErzwungen ? '' : 'hidden' %>>
+        Der gewählte Bereich ist nur über diese Option zulässig, deshalb lässt sie sich nicht abwählen.
+      </span>
+    </p>
   </form>
 <% } %>
 
@@ -44,9 +44,15 @@
   </p>
 <% } else { %>
 
+  <!-- Gleichzeitige Bearbeitung: wer den Bogen offen hat (füllt protokoll-live.js). -->
+  <div class="live-leiste" id="live-leiste" hidden>
+    <span class="live-leiste-label">Auf diesem Bogen:</span>
+    <span class="live-praesenz" id="live-praesenz"></span>
+  </div>
+
   <div id="mep-form"
-       data-pruefling="<%= pruefling.id %>"
-       data-termin-slug="<%= termin.slug %>"
+       data-live-url="/pruefung/<%= termin.slug %>/mep/<%= pruefling.id %>"
+       data-user-id="<%= user.id %>"
        data-ihk="<%= ihk ? '1' : '0' %>">
 
     <!-- Bereichswahl: regulär nur ausschlaggebende Bereiche, auf Veranlassung
@@ -54,10 +60,13 @@
     <section class="mep-bereichswahl">
       <h3>Zu ergänzender Prüfungsbereich</h3>
       <p class="hinweis erklaerung">Es kann genau <strong>ein</strong> Bereich mündlich ergänzt werden.</p>
-      <div class="mep-bereich-optionen">
+      <%# data-auswahl: die Liste, aus der die Optionen gebaut sind. mep-calc.js
+          baut sie neu, wenn der Server eine andere meldet (Option "IHK" von
+          einem anderen Prüfer umgestellt). %>
+      <div class="mep-bereich-optionen" data-auswahl="<%= JSON.stringify(auswahl) %>">
         <% auswahl.forEach(a => { %>
           <label class="mep-bereich-option">
-            <input type="radio" name="mep-teilgebiet" value="<%= a.key %>"
+            <input type="radio" name="mep-teilgebiet" value="<%= a.key %>" data-schriftlich="<%= a.schriftlich %>"
                    <%= a.key === gewaehltesTeilgebiet ? 'checked' : '' %>>
             <span class="mep-bereich-name"><%= a.name %></span>
             <span class="hinweis">schriftlich <%= a.schriftlich %><%= a.hinweis ? ' · ' + a.hinweis : '' %></span>
@@ -89,24 +98,10 @@
             </tr>
           </thead>
           <tbody class="fg-zeilen">
+            <%# Ohne Zeilen: eine noch nicht gespeicherte Zeile zum Lostippen. %>
             <% const anzuzeigen = zeilen.length ? zeilen : [{ thema: '', begruendung: '', skala: '' }]; %>
             <% anzuzeigen.forEach((z, i) => { %>
-              <tr class="fg-zeile" data-skala="<%= z.skala %>">
-                <td class="fg-zeile-nr">
-                  <span class="fg-nr"><%= i + 1 %></span>
-                  <button type="button" class="fg-zeile-del" title="Zeile löschen" aria-label="Zeile löschen">✕</button>
-                </td>
-                <td class="fg-zelle"><textarea class="fg-thema" rows="1"><%= z.thema %></textarea></td>
-                <td class="fg-zelle"><textarea class="fg-begruendung" rows="1"><%= z.begruendung %></textarea></td>
-                <td class="fg-skala-zelle">
-                  <div class="fg-skala-wahl" role="group" aria-label="Bewertung">
-                    <% skala.forEach(s => { %>
-                      <button type="button" class="fg-skala-btn" data-skala="<%= s.key %>"
-                        title="<%= s.label %> (<%= s.wert.toLocaleString('de-DE') %>)"><%= s.symbol %></button>
-                    <% }) %>
-                  </div>
-                </td>
-              </tr>
+              <%- include('../_protokoll-zeile', { z, nr: i + 1, skala }) %>
             <% }) %>
           </tbody>
           <tfoot>
@@ -158,11 +153,17 @@
     · Mündlich = Summe × 10 / Anzahl bewerteter Zeilen (max. 100) · Bereich nach MEp = (2 × schriftlich + mündlich) / 3
   </p>
 
-  <script src="/mep-calc.js"></script>
+  <%# Vorlage für neue Zeilen (eigene und die anderer Prüfer). %>
+  <template id="fg-zeile-vorlage">
+    <%- include('../_protokoll-zeile', { z: { thema: '', begruendung: '', skala: '' }, nr: '', skala }) %>
+  </template>
+
+  <script src="/protokoll-live.js"></script>
+  <script src="/mep-calc.js" defer></script>
 <% } %>
 
 <!-- Gespeicherte MEp löschen. Ohne gespeicherte MEp verborgen; mep-calc.js
-     blendet den Knopf nach dem ersten Speichern ein. -->
+     blendet den Knopf ein, sobald eine MEp gespeichert ist. -->
 <form method="post" action="/pruefung/<%= termin.slug %>/mep/<%= pruefling.id %>/loeschen"
       class="mep-loeschen" <%= hatEingabe ? '' : 'hidden' %>
       onsubmit="return confirm('MEp von <%= pruefling.name.replace(/'/g, "\\'") %> wirklich löschen? Bereichswahl, Protokoll und Bewertung gehen verloren.<%= hatWiederholer ? ' Achtung: Ein Wiederholer übernimmt Ergebnisse dieses Prüflings – ein durch die MEp bestandener Bereich gilt dort dann wieder als offen.' : '' %>');">
