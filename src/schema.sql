@@ -126,10 +126,16 @@ CREATE TABLE IF NOT EXISTS fachgespraech_bewertung (
 -- `teilgebiet` ist einer der vier schriftlichen Bereiche
 -- ('wiso' | 'planung' | 'durchfuehrung' | 'energie'). UNIQUE(pruefling_id)
 -- erzwingt technisch, dass pro Prüfling höchstens eine MEP existiert.
+--
+-- `ihk_veranlasst` = 1: Die MEP wurde auf Veranlassung der IHK angesetzt,
+-- obwohl sie für das Bestehen in diesem Termin NICHT den Ausschlag geben kann.
+-- Sie dient der Anrechnung des Bereichs bei einer späteren Wiederholung; dann
+-- ist jeder schriftliche Bereich < ausreichend wählbar. 0 = reguläre MEP.
 CREATE TABLE IF NOT EXISTS mep_bewertung (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   pruefling_id INTEGER NOT NULL REFERENCES pruefling(id) ON DELETE CASCADE,
   teilgebiet TEXT NOT NULL,
   protokoll TEXT,
+  ihk_veranlasst INTEGER NOT NULL DEFAULT 0,
   UNIQUE(pruefling_id)
 );

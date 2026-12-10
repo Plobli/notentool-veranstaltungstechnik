@@ -97,6 +97,13 @@ function migriere(db) {
     db.exec("UPDATE einladung SET genutzt_anzahl = 1 WHERE verbraucht_am IS NOT NULL");
   }
 
+  // MEP auf Veranlassung der IHK (siehe schema.sql). Alt-Zeilen sind reguläre
+  // MEPs und behalten durch den Default 0 ihre Bedeutung.
+  const mepSpalten = db.prepare('PRAGMA table_info(mep_bewertung)').all().map((c) => c.name);
+  if (mepSpalten.length && !mepSpalten.includes('ihk_veranlasst')) {
+    db.exec('ALTER TABLE mep_bewertung ADD COLUMN ihk_veranlasst INTEGER NOT NULL DEFAULT 0');
+  }
+
   // Partieller Unique-Index für den finalen Bogen: garantiert genau eine
   // finale Zeile je (Prüfling, Teilgebiet, Feld) trotz NULL-Semantik von UNIQUE,
   // und macht ON CONFLICT beim finalen Upsert nutzbar.
