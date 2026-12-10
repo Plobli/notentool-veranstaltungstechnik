@@ -202,6 +202,12 @@ router.get('/pruefung/:slug/mep/:prueflingId', requireAuth, ladeTermin, (req, re
   const muendlich = muendlichVon(zeilen);
   const mepInfo = mepErgebnis(zustand, gewaehltesTeilgebiet, muendlich);
 
+  // Für die Rückfrage beim Löschen: Gibt es bereits einen Wiederholer, der
+  // Ergebnisse dieses Prüflings übernimmt?
+  const hatWiederholer = Boolean(
+    db.prepare('SELECT 1 FROM pruefling WHERE wiederholt_von = ? LIMIT 1').get(pruefling.id)
+  );
+
   res.render('mep/bogen', {
     title: `Mündliche Ergänzungsprüfung – ${pruefling.name}`,
     user: req.user,
@@ -212,6 +218,8 @@ router.get('/pruefung/:slug/mep/:prueflingId', requireAuth, ladeTermin, (req, re
     ihk: zustand.ihk,
     ihkMoeglich: zustand.ihkMoeglich,
     ihkErzwungen: zustand.ihkErzwungen,
+    hatEingabe: Boolean(mepZeile),
+    hatWiederholer,
     gewaehltesTeilgebiet,
     zeilen,
     muendlich,
@@ -247,6 +255,22 @@ router.post('/pruefung/:slug/mep/:prueflingId/option', requireAuth, ladeTermin, 
       .run(ihk ? 1 : 0, pruefling.id);
   }
   res.redirect(`/pruefung/${req.termin.slug}/mep/${pruefling.id}${ihk ? '?ihk=1' : ''}`);
+});
+
+// --- MEP löschen ---
+//
+// Entfernt die gespeicherte MEP eines Prüflings samt Protokoll (z. B. eine
+// versehentlich angelegte). Danach gilt wieder der rein schriftliche Stand;
+// die Option "auf Veranlassung der IHK" ist damit ebenfalls zurückgesetzt.
+// Die Rückfrage stellt das Formular (confirm), wie bei den Admin-Löschungen.
+router.post('/pruefung/:slug/mep/:prueflingId/loeschen', requireAuth, ladeTermin, (req, res) => {
+  const db = getDb();
+  const pruefling = db
+    .prepare('SELECT id FROM pruefling WHERE id = ? AND pruefungstermin_id = ?')
+    .get(req.params.prueflingId, req.termin.id);
+  if (!pruefling) return res.status(404).send('Prüfling nicht gefunden.');
+  db.prepare('DELETE FROM mep_bewertung WHERE pruefling_id = ?').run(pruefling.id);
+  res.redirect(`/pruefung/${req.termin.slug}/mep/${pruefling.id}`);
 });
 
 // --- Auto-Save: Bereichswahl + Protokoll-Zeilen ---

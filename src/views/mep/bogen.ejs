@@ -160,3 +160,11 @@
 
   <script src="/mep-calc.js"></script>
 <% } %>
+
+<!-- Gespeicherte MEp löschen. Ohne gespeicherte MEp verborgen; mep-calc.js
+     blendet den Knopf nach dem ersten Speichern ein. -->
+<form method="post" action="/pruefung/<%= termin.slug %>/mep/<%= pruefling.id %>/loeschen"
+      class="mep-loeschen" <%= hatEingabe ? '' : 'hidden' %>
+      onsubmit="return confirm('MEp von <%= pruefling.name.replace(/'/g, "\\'") %> wirklich löschen? Bereichswahl, Protokoll und Bewertung gehen verloren.<%= hatWiederholer ? ' Achtung: Ein Wiederholer übernimmt Ergebnisse dieses Prüflings – ein durch die MEp bestandener Bereich gilt dort dann wieder als offen.' : '' %>');">
+  <button type="submit" class="btn btn-klein">MEp löschen</button>
+</form>

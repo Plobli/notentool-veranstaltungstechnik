@@ -72,6 +72,10 @@
     if (ihkBox) ihkBox.disabled = Boolean(data.ihkErzwungen);
     const ihkErzwungen = document.querySelector('.mep-ihk-erzwungen');
     if (ihkErzwungen) ihkErzwungen.hidden = !data.ihkErzwungen;
+
+    // Nach erfolgreichem Speichern existiert eine MEP: Löschen anbieten.
+    const loeschen = document.querySelector('.mep-loeschen');
+    if (loeschen) loeschen.hidden = false;
   }
 
   function leseZeilen() {
