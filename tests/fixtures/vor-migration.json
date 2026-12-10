@@ -1,0 +1,2673 @@
+{
+ "erzeugtMit": "b30a432",
+ "ids": {
+  "termine": {
+   "a": 1,
+   "b": 2,
+   "z": 3
+  },
+  "prueflinge": {
+   "Anna": 1,
+   "Bernd": 2,
+   "Clara": 3,
+   "Dirk": 4,
+   "Eva": 5,
+   "Fritz": 6,
+   "Bernd (W)": 7,
+   "Clara (W)": 8,
+   "Dirk (W)": 9,
+   "Gerda": 10,
+   "Zoe": 11
+  }
+ },
+ "alt": {
+  "prueflinge": {
+   "Anna": {
+    "protokoll": {
+     "anforderungen": [
+      {
+       "thema": "Rider gelesen",
+       "begruendung": "alle Positionen benannt",
+       "skala": "pp"
+      },
+      {
+       "thema": "Intention des Auftraggebers",
+       "begruendung": "nur auf Nachfrage",
+       "skala": "null"
+      }
+     ],
+     "planung": [
+      {
+       "thema": "Sichtlinien\nHallradien",
+       "begruendung": "Zeichnung „maßstäblich“, Höhen fehlen",
+       "skala": "p"
+      },
+      {
+       "thema": "Vorhandene Technik",
+       "begruendung": "",
+       "skala": "pp"
+      },
+      {
+       "thema": "Sicherheit",
+       "begruendung": "Lastannahmen <unklar> & nicht belegt",
+       "skala": "m"
+      }
+     ],
+     "energie": [
+      {
+       "thema": "Stromversorgung",
+       "begruendung": "CEE 63 A, Selektivität erklärt",
+       "skala": "pp"
+      },
+      {
+       "thema": "Prüfungen",
+       "begruendung": "Schleifenimpedanz nicht gemessen",
+       "skala": "mm"
+      },
+      {
+       "thema": "Schutzmaßnahmen",
+       "begruendung": "",
+       "skala": ""
+      }
+     ],
+     "ablaeufe": [
+      {
+       "thema": "Logistik",
+       "begruendung": "Ladeplan vollständig",
+       "skala": "p"
+      }
+     ],
+     "unterlagen": [
+      {
+       "thema": "Pläne",
+       "begruendung": "vollständig 👍",
+       "skala": "pp"
+      },
+      {
+       "thema": "Dokumentation",
+       "begruendung": "Ablauf 'grob' beschrieben",
+       "skala": "p"
+      },
+      {
+       "thema": "Zusammenfassung",
+       "begruendung": "",
+       "skala": "null"
+      },
+      {
+       "thema": "Zielgruppe",
+       "begruendung": "nicht erkennbar",
+       "skala": "m"
+      }
+     ]
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 75,
+       "errechnet": 75,
+       "override": null,
+       "ergebnis": 7.5
+      },
+      {
+       "key": "planung",
+       "punkte": 67,
+       "errechnet": 67,
+       "override": null,
+       "ergebnis": 13.4
+      },
+      {
+       "key": "energie",
+       "punkte": 50,
+       "errechnet": 50,
+       "override": null,
+       "ergebnis": 10
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 75,
+       "errechnet": 75,
+       "override": null,
+       "ergebnis": 7.5
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 63,
+       "errechnet": 63,
+       "override": null,
+       "ergebnis": 25.2
+      }
+     ],
+     "gesamtpunkte": 64,
+     "bestanden": true,
+     "note": "ausreichend"
+    },
+    "mep": null
+   },
+   "Bernd": {
+    "protokoll": {
+     "anforderungen": [
+      {
+       "thema": "Anforderungen",
+       "begruendung": "",
+       "skala": "p"
+      },
+      {
+       "thema": "Rider",
+       "begruendung": "",
+       "skala": "p"
+      }
+     ],
+     "planung": [
+      {
+       "thema": "Technikauswahl",
+       "begruendung": "passend",
+       "skala": "null"
+      }
+     ],
+     "energie": [
+      {
+       "thema": "Verteilung",
+       "begruendung": "unvollständig",
+       "skala": "m"
+      }
+     ],
+     "ablaeufe": [
+      {
+       "thema": "Ablauf",
+       "begruendung": "",
+       "skala": "pp"
+      }
+     ],
+     "unterlagen": [
+      {
+       "thema": "Unterlagen",
+       "begruendung": "lückenhaft",
+       "skala": "null"
+      },
+      {
+       "thema": "Pläne",
+       "begruendung": "",
+       "skala": "p"
+      }
+     ]
+    },
+    "override": {
+     "anforderungen": 80,
+     "planung": null,
+     "energie": 55,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 80,
+       "errechnet": 75,
+       "override": 80,
+       "ergebnis": 8
+      },
+      {
+       "key": "planung",
+       "punkte": 50,
+       "errechnet": 50,
+       "override": null,
+       "ergebnis": 10
+      },
+      {
+       "key": "energie",
+       "punkte": 55,
+       "errechnet": 25,
+       "override": 55,
+       "ergebnis": 11
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 100,
+       "errechnet": 100,
+       "override": null,
+       "ergebnis": 10
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 63,
+       "errechnet": 63,
+       "override": null,
+       "ergebnis": 25.2
+      }
+     ],
+     "gesamtpunkte": 64,
+     "bestanden": true,
+     "note": "ausreichend"
+    },
+    "mep": {
+     "teilgebiet": "energie",
+     "ihkVeranlasst": false,
+     "protokoll": [
+      {
+       "thema": "Schutzmaßnahmen",
+       "begruendung": "RCD-Typen sicher",
+       "skala": "pp"
+      },
+      {
+       "thema": "Leitungsberechnung",
+       "begruendung": "Spannungsfall mit Hilfe",
+       "skala": "p"
+      },
+      {
+       "thema": "Prüffristen",
+       "begruendung": "",
+       "skala": "null"
+      },
+      {
+       "thema": "Vorab notiert",
+       "begruendung": "noch offen",
+       "skala": ""
+      }
+     ],
+     "muendlich": 75
+    }
+   },
+   "Clara": {
+    "protokoll": {
+     "anforderungen": [],
+     "planung": [],
+     "energie": [],
+     "ablaeufe": [],
+     "unterlagen": []
+    },
+    "override": {
+     "anforderungen": 50,
+     "planung": 50,
+     "energie": 50,
+     "ablaeufe": 50,
+     "unterlagen": 50
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 50,
+       "errechnet": 0,
+       "override": 50,
+       "ergebnis": 5
+      },
+      {
+       "key": "planung",
+       "punkte": 50,
+       "errechnet": 0,
+       "override": 50,
+       "ergebnis": 10
+      },
+      {
+       "key": "energie",
+       "punkte": 50,
+       "errechnet": 0,
+       "override": 50,
+       "ergebnis": 10
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 50,
+       "errechnet": 0,
+       "override": 50,
+       "ergebnis": 5
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 50,
+       "errechnet": 0,
+       "override": 50,
+       "ergebnis": 20
+      }
+     ],
+     "gesamtpunkte": 50,
+     "bestanden": true,
+     "note": "ausreichend"
+    },
+    "mep": {
+     "teilgebiet": "planung",
+     "ihkVeranlasst": true,
+     "protokoll": [
+      {
+       "thema": "Thema 1",
+       "begruendung": "",
+       "skala": "pp"
+      },
+      {
+       "thema": "Thema 2",
+       "begruendung": "",
+       "skala": "p"
+      },
+      {
+       "thema": "Thema 3",
+       "begruendung": "",
+       "skala": "null"
+      },
+      {
+       "thema": "Thema 4",
+       "begruendung": "",
+       "skala": "null"
+      },
+      {
+       "thema": "Thema 5",
+       "begruendung": "",
+       "skala": "null"
+      }
+     ],
+     "muendlich": 65
+    }
+   },
+   "Dirk": {
+    "protokoll": {
+     "anforderungen": [],
+     "planung": [],
+     "energie": [],
+     "ablaeufe": [
+      {
+       "thema": "Unbekannte Skala",
+       "begruendung": "x",
+       "skala": ""
+      },
+      {
+       "thema": "Nur Thema",
+       "begruendung": "",
+       "skala": ""
+      },
+      {
+       "thema": "   ",
+       "begruendung": "",
+       "skala": "pp"
+      },
+      {
+       "thema": "",
+       "begruendung": "",
+       "skala": "p"
+      }
+     ],
+     "unterlagen": []
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": 70
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "planung",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "energie",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 88,
+       "errechnet": 88,
+       "override": null,
+       "ergebnis": 8.8
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 70,
+       "errechnet": 0,
+       "override": 70,
+       "ergebnis": 28
+      }
+     ],
+     "gesamtpunkte": 37,
+     "bestanden": false,
+     "note": "mangelhaft"
+    },
+    "mep": {
+     "teilgebiet": "planung",
+     "ihkVeranlasst": false,
+     "protokoll": [
+      {
+       "thema": "Stichpunkt",
+       "begruendung": "",
+       "skala": ""
+      },
+      {
+       "thema": "",
+       "begruendung": "Notiz",
+       "skala": ""
+      }
+     ],
+     "muendlich": null
+    }
+   },
+   "Eva": {
+    "protokoll": {
+     "anforderungen": [],
+     "planung": [],
+     "energie": [],
+     "ablaeufe": [],
+     "unterlagen": []
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "planung",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "energie",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      }
+     ],
+     "gesamtpunkte": 0,
+     "bestanden": false,
+     "note": "ungenügend"
+    },
+    "mep": null
+   },
+   "Fritz": {
+    "protokoll": {
+     "anforderungen": [
+      {
+       "thema": "Thema",
+       "begruendung": "nichts gewusst",
+       "skala": "mm"
+      }
+     ],
+     "planung": [
+      {
+       "thema": "Thema",
+       "begruendung": "nichts gewusst",
+       "skala": "mm"
+      }
+     ],
+     "energie": [
+      {
+       "thema": "Thema",
+       "begruendung": "nichts gewusst",
+       "skala": "mm"
+      }
+     ],
+     "ablaeufe": [
+      {
+       "thema": "Thema",
+       "begruendung": "nichts gewusst",
+       "skala": "mm"
+      }
+     ],
+     "unterlagen": [
+      {
+       "thema": "Thema",
+       "begruendung": "nichts gewusst",
+       "skala": "mm"
+      }
+     ]
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "planung",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "energie",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      }
+     ],
+     "gesamtpunkte": 0,
+     "bestanden": false,
+     "note": "ungenügend"
+    },
+    "mep": null
+   },
+   "Bernd (W)": {
+    "protokoll": {
+     "anforderungen": [],
+     "planung": [],
+     "energie": [],
+     "ablaeufe": [],
+     "unterlagen": []
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "planung",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "energie",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      }
+     ],
+     "gesamtpunkte": 0,
+     "bestanden": false,
+     "note": "ungenügend"
+    },
+    "mep": null
+   },
+   "Clara (W)": {
+    "protokoll": {
+     "anforderungen": [
+      {
+       "thema": "Neu",
+       "begruendung": "",
+       "skala": "pp"
+      }
+     ],
+     "planung": [
+      {
+       "thema": "Neu",
+       "begruendung": "",
+       "skala": "p"
+      },
+      {
+       "thema": "Neu 2",
+       "begruendung": "",
+       "skala": "pp"
+      }
+     ],
+     "energie": [
+      {
+       "thema": "Neu",
+       "begruendung": "",
+       "skala": "null"
+      }
+     ],
+     "ablaeufe": [
+      {
+       "thema": "Neu",
+       "begruendung": "",
+       "skala": "p"
+      }
+     ],
+     "unterlagen": [
+      {
+       "thema": "Neu",
+       "begruendung": "",
+       "skala": "pp"
+      },
+      {
+       "thema": "Neu 2",
+       "begruendung": "",
+       "skala": "m"
+      }
+     ]
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 100,
+       "errechnet": 100,
+       "override": null,
+       "ergebnis": 10
+      },
+      {
+       "key": "planung",
+       "punkte": 88,
+       "errechnet": 88,
+       "override": null,
+       "ergebnis": 17.6
+      },
+      {
+       "key": "energie",
+       "punkte": 50,
+       "errechnet": 50,
+       "override": null,
+       "ergebnis": 10
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 75,
+       "errechnet": 75,
+       "override": null,
+       "ergebnis": 7.5
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 63,
+       "errechnet": 63,
+       "override": null,
+       "ergebnis": 25.2
+      }
+     ],
+     "gesamtpunkte": 70,
+     "bestanden": true,
+     "note": "befriedigend"
+    },
+    "mep": null
+   },
+   "Dirk (W)": {
+    "protokoll": {
+     "anforderungen": [],
+     "planung": [],
+     "energie": [],
+     "ablaeufe": [],
+     "unterlagen": []
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "planung",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "energie",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      }
+     ],
+     "gesamtpunkte": 0,
+     "bestanden": false,
+     "note": "ungenügend"
+    },
+    "mep": {
+     "teilgebiet": "planung",
+     "ihkVeranlasst": false,
+     "protokoll": [],
+     "muendlich": null
+    }
+   },
+   "Gerda": {
+    "protokoll": {
+     "anforderungen": [
+      {
+       "thema": "Start",
+       "begruendung": "läuft",
+       "skala": "p"
+      }
+     ],
+     "planung": [],
+     "energie": [],
+     "ablaeufe": [],
+     "unterlagen": []
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 75,
+       "errechnet": 75,
+       "override": null,
+       "ergebnis": 7.5
+      },
+      {
+       "key": "planung",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "energie",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      }
+     ],
+     "gesamtpunkte": 8,
+     "bestanden": false,
+     "note": "ungenügend"
+    },
+    "mep": null
+   },
+   "Zoe": {
+    "protokoll": {
+     "anforderungen": [],
+     "planung": [],
+     "energie": [],
+     "ablaeufe": [],
+     "unterlagen": []
+    },
+    "override": {
+     "anforderungen": null,
+     "planung": null,
+     "energie": null,
+     "ablaeufe": null,
+     "unterlagen": null
+    },
+    "fachgespraech": {
+     "kriterien": [
+      {
+       "key": "anforderungen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "planung",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "energie",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "ablaeufe",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      },
+      {
+       "key": "unterlagen",
+       "punkte": 0,
+       "errechnet": 0,
+       "override": null,
+       "ergebnis": 0
+      }
+     ],
+     "gesamtpunkte": 0,
+     "bestanden": false,
+     "note": "ungenügend"
+    },
+    "mep": null
+   }
+  }
+ },
+ "lesestellen": {
+  "termine": {
+   "winter-2025": {
+    "ergebnisse": [
+     {
+      "pruefling": {
+       "id": 1,
+       "name": "Anna",
+       "betrieb": "Betrieb Anna",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 60,
+       "durchfuehrung": 55,
+       "energie": 60,
+       "fachgespraech": 64
+      },
+      "schriftlich": {
+       "gesamt": 60,
+       "bestanden": true,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "bestanden",
+       "fachgespraechBestanden": true,
+       "gruende": []
+      },
+      "mep": null,
+      "gesamtAlles": 62,
+      "wiederholer": null
+     },
+     {
+      "pruefling": {
+       "id": 2,
+       "name": "Bernd",
+       "betrieb": "Betrieb Bernd",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 60,
+       "durchfuehrung": 55,
+       "energie": 40,
+       "fachgespraech": 64
+      },
+      "schriftlich": {
+       "gesamt": 56,
+       "bestanden": false,
+       "offen": false,
+       "mepMoeglich": true,
+       "mepBereiche": [
+        "energie"
+       ],
+       "mepDetails": [
+        {
+         "key": "energie",
+         "noetigeMuendlich": 69
+        }
+       ],
+       "mepIhkBereiche": [
+        {
+         "key": "energie",
+         "schriftlich": 40,
+         "noetigeMuendlich": 69,
+         "maxNachMep": 60
+        }
+       ],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 40,
+         "bestanden": false,
+         "sperrfach": true,
+         "mepMoeglich": true,
+         "noetigeMuendlich": 69
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "bestanden",
+       "fachgespraechBestanden": true,
+       "gruende": []
+      },
+      "mep": {
+       "teilgebiet": "energie",
+       "schriftlich": 40,
+       "muendlich": 75,
+       "bereichNachMep": 52,
+       "gesamt": 59,
+       "bestanden": true,
+       "offen": false,
+       "ihkVeranlasst": false,
+       "gesamtAlles": 61,
+       "bereichBestanden": true,
+       "statusText": "bestanden",
+       "statusKlasse": "bestanden"
+      },
+      "gesamtAlles": 60,
+      "wiederholer": null
+     },
+     {
+      "pruefling": {
+       "id": 3,
+       "name": "Clara",
+       "betrieb": "Betrieb Clara",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 42,
+       "durchfuehrung": 55,
+       "energie": 12,
+       "fachgespraech": 50
+      },
+      "schriftlich": {
+       "gesamt": 45,
+       "bestanden": false,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [
+        {
+         "key": "planung",
+         "schriftlich": 42,
+         "noetigeMuendlich": 65,
+         "maxNachMep": 61
+        },
+        {
+         "key": "energie",
+         "schriftlich": 12,
+         "noetigeMuendlich": null,
+         "maxNachMep": 41
+        }
+       ],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 42,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 12,
+         "bestanden": false,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": [
+        "Energieversorgung ungenügend",
+        "Gesamtergebnis unter 50 (49)"
+       ]
+      },
+      "gesamt": {
+       "status": "nicht_bestanden",
+       "fachgespraechBestanden": true,
+       "gruende": [
+        "Energieversorgung ungenügend",
+        "Gesamtergebnis unter 50 (49)"
+       ]
+      },
+      "mep": {
+       "teilgebiet": "planung",
+       "schriftlich": 42,
+       "muendlich": 65,
+       "bereichNachMep": 50,
+       "gesamt": 48,
+       "bestanden": false,
+       "offen": false,
+       "ihkVeranlasst": true,
+       "gesamtAlles": 49,
+       "bereichBestanden": true,
+       "statusText": "Planung bestanden (MEp) · Prüfung nicht bestanden",
+       "statusKlasse": "durchgefallen"
+      },
+      "gesamtAlles": 48,
+      "wiederholer": null
+     },
+     {
+      "pruefling": {
+       "id": 4,
+       "name": "Dirk",
+       "betrieb": "Betrieb Dirk",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 30,
+       "durchfuehrung": 55,
+       "energie": 60,
+       "fachgespraech": 37
+      },
+      "schriftlich": {
+       "gesamt": 51,
+       "bestanden": false,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [
+        {
+         "key": "planung",
+         "schriftlich": 30,
+         "noetigeMuendlich": 89,
+         "maxNachMep": 53
+        }
+       ],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 30,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": [
+        "Gesamtergebnis unter 50 (44)"
+       ]
+      },
+      "gesamt": {
+       "status": "nicht_bestanden",
+       "fachgespraechBestanden": false,
+       "gruende": [
+        "Gesamtergebnis unter 50 (44)",
+        "Fachgespräch unter 50 (37)"
+       ]
+      },
+      "mep": null,
+      "gesamtAlles": 44,
+      "wiederholer": null
+     },
+     {
+      "pruefling": {
+       "id": 5,
+       "name": "Eva",
+       "betrieb": "Betrieb Eva",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": null,
+       "planung": null,
+       "durchfuehrung": null,
+       "energie": null,
+       "fachgespraech": null
+      },
+      "schriftlich": {
+       "gesamt": null,
+       "bestanden": false,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [],
+       "bereiche": {
+        "wiso": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "offen",
+       "fachgespraechBestanden": false,
+       "gruende": []
+      },
+      "mep": null,
+      "gesamtAlles": null,
+      "wiederholer": null
+     },
+     {
+      "pruefling": {
+       "id": 6,
+       "name": "Fritz",
+       "betrieb": "Betrieb Fritz",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 60,
+       "durchfuehrung": 55,
+       "energie": 60,
+       "fachgespraech": null
+      },
+      "schriftlich": {
+       "gesamt": 60,
+       "bestanden": true,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "offen",
+       "fachgespraechBestanden": false,
+       "gruende": []
+      },
+      "mep": null,
+      "gesamtAlles": null,
+      "wiederholer": null
+     }
+    ],
+    "fortschritt": {
+     "anzahl": 6,
+     "schriftlichFinal": 6,
+     "fachgespraech": 4,
+     "mep": 2,
+     "bestanden": 2,
+     "nichtBestanden": 2,
+     "offen": 2,
+     "prozent": 0
+    },
+    "niederschrift": [
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 900,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 600,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": 64,
+        "mep": null,
+        "erg1": null,
+        "erg2": 64,
+        "erg3": 3200,
+        "note": "3,6",
+        "bestanden": true,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": 6215,
+      "gesamt": 62,
+      "gesamtNote": "3,7",
+      "status": "bestanden",
+      "mepIhkText": null
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 900,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 40,
+        "mep": 75,
+        "erg1": 155,
+        "erg2": 52,
+        "erg3": 520,
+        "note": "4,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": 64,
+        "mep": null,
+        "erg1": null,
+        "erg2": 64,
+        "erg3": 3200,
+        "note": "3,6",
+        "bestanden": true,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": 6135,
+      "gesamt": 61,
+      "gesamtNote": "3,8",
+      "status": "bestanden",
+      "mepIhkText": null
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 42,
+        "mep": 65,
+        "erg1": 149,
+        "erg2": 50,
+        "erg3": 750,
+        "note": "4,4",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 12,
+        "mep": null,
+        "erg1": null,
+        "erg2": 12,
+        "erg3": 120,
+        "note": "5,8",
+        "bestanden": false,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": 50,
+        "mep": null,
+        "erg1": null,
+        "erg2": 50,
+        "erg3": 2500,
+        "note": "4,4",
+        "bestanden": true,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": 4885,
+      "gesamt": 49,
+      "gesamtNote": "4,5",
+      "status": "nicht_bestanden",
+      "mepIhkText": "Planung bestanden (MEp) · Prüfung nicht bestanden"
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 30,
+        "mep": null,
+        "erg1": null,
+        "erg2": 30,
+        "erg3": 450,
+        "note": "5,4",
+        "bestanden": false,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 600,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": 37,
+        "mep": null,
+        "erg1": null,
+        "erg2": 37,
+        "erg3": 1850,
+        "note": "5,1",
+        "bestanden": false,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": 4415,
+      "gesamt": 44,
+      "gesamtNote": "4,7",
+      "status": "nicht_bestanden",
+      "mepIhkText": null
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": null,
+      "gesamt": null,
+      "gesamtNote": null,
+      "status": "offen",
+      "mepIhkText": null
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 900,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 600,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": null,
+      "gesamt": null,
+      "gesamtNote": null,
+      "status": "offen",
+      "mepIhkText": null
+     }
+    ]
+   },
+   "sommer-2026": {
+    "ergebnisse": [
+     {
+      "pruefling": {
+       "id": 7,
+       "name": "Bernd (W)",
+       "betrieb": "Betrieb Bernd (W)",
+       "wiederholt_von": 2,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 60,
+       "durchfuehrung": 55,
+       "energie": 52,
+       "fachgespraech": 64
+      },
+      "schriftlich": {
+       "gesamt": 59,
+       "bestanden": true,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 52,
+         "bestanden": true,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "bestanden",
+       "fachgespraechBestanden": true,
+       "gruende": []
+      },
+      "mep": null,
+      "gesamtAlles": 61,
+      "wiederholer": {
+       "von": 2,
+       "uebernommeneBereiche": [
+        "wiso",
+        "planung",
+        "durchfuehrung",
+        "energie"
+       ],
+       "fachgespraechUebernommen": true
+      }
+     },
+     {
+      "pruefling": {
+       "id": 8,
+       "name": "Clara (W)",
+       "betrieb": "Betrieb Clara (W)",
+       "wiederholt_von": 3,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 50,
+       "durchfuehrung": 55,
+       "energie": 60,
+       "fachgespraech": 70
+      },
+      "schriftlich": {
+       "gesamt": 57,
+       "bestanden": true,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 50,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "bestanden",
+       "fachgespraechBestanden": true,
+       "gruende": []
+      },
+      "mep": null,
+      "gesamtAlles": 64,
+      "wiederholer": {
+       "von": 3,
+       "uebernommeneBereiche": [
+        "wiso",
+        "planung",
+        "durchfuehrung"
+       ],
+       "fachgespraechUebernommen": false
+      }
+     },
+     {
+      "pruefling": {
+       "id": 9,
+       "name": "Dirk (W)",
+       "betrieb": "Betrieb Dirk (W)",
+       "wiederholt_von": 4,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 42,
+       "durchfuehrung": 55,
+       "energie": 60,
+       "fachgespraech": null
+      },
+      "schriftlich": {
+       "gesamt": 55,
+       "bestanden": true,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [
+        {
+         "key": "planung",
+         "schriftlich": 42,
+         "noetigeMuendlich": 65,
+         "maxNachMep": 61
+        }
+       ],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 42,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 55,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "offen",
+       "fachgespraechBestanden": false,
+       "gruende": []
+      },
+      "mep": null,
+      "gesamtAlles": null,
+      "wiederholer": {
+       "von": 4,
+       "uebernommeneBereiche": [
+        "wiso",
+        "durchfuehrung",
+        "energie"
+       ],
+       "fachgespraechUebernommen": false
+      }
+     },
+     {
+      "pruefling": {
+       "id": 10,
+       "name": "Gerda",
+       "betrieb": "Betrieb Gerda",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": 69,
+       "planung": 60,
+       "durchfuehrung": null,
+       "energie": null,
+       "fachgespraech": 8
+      },
+      "schriftlich": {
+       "gesamt": null,
+       "bestanden": false,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [],
+       "bereiche": {
+        "wiso": {
+         "punkte": 69,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 60,
+         "bestanden": true,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": [
+        "Planen der Veranstaltungsdurchführung ungenügend (unter 30)",
+        "Energieversorgung ungenügend",
+        "Gesamtergebnis unter 50 (20)"
+       ]
+      },
+      "gesamt": {
+       "status": "offen",
+       "fachgespraechBestanden": false,
+       "gruende": [
+        "Planen der Veranstaltungsdurchführung ungenügend (unter 30)",
+        "Energieversorgung ungenügend",
+        "Gesamtergebnis unter 50 (20)"
+       ]
+      },
+      "mep": null,
+      "gesamtAlles": null,
+      "wiederholer": null
+     }
+    ],
+    "fortschritt": {
+     "anzahl": 4,
+     "schriftlichFinal": 4,
+     "fachgespraech": 3,
+     "mep": 0,
+     "bestanden": 2,
+     "nichtBestanden": 0,
+     "offen": 2,
+     "prozent": 0
+    },
+    "niederschrift": [
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 900,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 52,
+        "mep": null,
+        "erg1": null,
+        "erg2": 52,
+        "erg3": 520,
+        "note": "4,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": 64,
+        "mep": null,
+        "erg1": null,
+        "erg2": 64,
+        "erg3": 3200,
+        "note": "3,6",
+        "bestanden": true,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": 6135,
+      "gesamt": 61,
+      "gesamtNote": "3,8",
+      "status": "bestanden",
+      "mepIhkText": null
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 50,
+        "mep": null,
+        "erg1": null,
+        "erg2": 50,
+        "erg3": 750,
+        "note": "4,4",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 600,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": 70,
+        "mep": null,
+        "erg1": null,
+        "erg2": 70,
+        "erg3": 3500,
+        "note": "3,2",
+        "bestanden": true,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": 6365,
+      "gesamt": 64,
+      "gesamtNote": "3,6",
+      "status": "bestanden",
+      "mepIhkText": null
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 42,
+        "mep": null,
+        "erg1": null,
+        "erg2": 42,
+        "erg3": 630,
+        "note": "4,8",
+        "bestanden": false,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": 55,
+        "mep": null,
+        "erg1": null,
+        "erg2": 55,
+        "erg3": 825,
+        "note": "4,1",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 600,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": null,
+      "gesamt": null,
+      "gesamtNote": null,
+      "status": "offen",
+      "mepIhkText": null
+     },
+     {
+      "zeilen": [
+       {
+        "key": "planung",
+        "name": "Planen der Veranstaltungstechnik",
+        "gewicht": 15,
+        "punkte": 60,
+        "mep": null,
+        "erg1": null,
+        "erg2": 60,
+        "erg3": 900,
+        "note": "3,8",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "durchfuehrung",
+        "name": "Planen der Veranstaltungsdurchführung",
+        "gewicht": 15,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       },
+       {
+        "key": "energie",
+        "name": "Sicherstellen der Energieversorgung für Veranstaltungstechnik",
+        "gewicht": 10,
+        "punkte": null,
+        "mep": null,
+        "erg1": null,
+        "erg2": null,
+        "erg3": null,
+        "note": null,
+        "bestanden": null,
+        "ohnePunkte": false
+       },
+       {
+        "key": "wiso",
+        "name": "Wirtschafts- und Sozialkunde",
+        "gewicht": 10,
+        "punkte": 69,
+        "mep": null,
+        "erg1": null,
+        "erg2": 69,
+        "erg3": 690,
+        "note": "3,3",
+        "bestanden": true,
+        "ohnePunkte": false
+       },
+       {
+        "key": "fachgespraech",
+        "name": "Realisieren eines veranstaltungstechnischen Projekts",
+        "gewicht": 50,
+        "ohneMep": true,
+        "punkte": 8,
+        "mep": null,
+        "erg1": null,
+        "erg2": 8,
+        "erg3": 400,
+        "note": "5,9",
+        "bestanden": false,
+        "ohnePunkte": false
+       }
+      ],
+      "summe": null,
+      "gesamt": null,
+      "gesamtNote": null,
+      "status": "offen",
+      "mepIhkText": null
+     }
+    ]
+   },
+   "zwischenpruefung-2026": {
+    "ergebnisse": [
+     {
+      "pruefling": {
+       "id": 11,
+       "name": "Zoe",
+       "betrieb": "Betrieb Zoe",
+       "wiederholt_von": null,
+       "schriftlich_ohne_punkte": 0
+      },
+      "schriftlichOhnePunkte": false,
+      "bereiche": {
+       "wiso": null,
+       "planung": null,
+       "durchfuehrung": null,
+       "energie": null,
+       "fachgespraech": null
+      },
+      "schriftlich": {
+       "gesamt": null,
+       "bestanden": false,
+       "offen": false,
+       "mepMoeglich": false,
+       "mepBereiche": [],
+       "mepDetails": [],
+       "mepIhkBereiche": [],
+       "bereiche": {
+        "wiso": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "planung": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "durchfuehrung": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": false,
+         "mepMoeglich": false
+        },
+        "energie": {
+         "punkte": 0,
+         "bestanden": false,
+         "sperrfach": true,
+         "mepMoeglich": false
+        }
+       },
+       "gruende": []
+      },
+      "gesamt": {
+       "status": "offen",
+       "fachgespraechBestanden": false,
+       "gruende": []
+      },
+      "mep": null,
+      "gesamtAlles": null,
+      "wiederholer": null
+     }
+    ],
+    "fortschritt": {
+     "anzahl": 1,
+     "schriftlichFinal": 1,
+     "fachgespraech": 0,
+     "mep": 0,
+     "bestanden": 0,
+     "nichtBestanden": 0,
+     "offen": 1,
+     "prozent": 0
+    },
+    "niederschrift": null
+   }
+  },
+  "prueflinge": {
+   "Anna": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 60,
+     "durchfuehrung": 55,
+     "energie": 60,
+     "fachgespraech": 64
+    },
+    "mep": null
+   },
+   "Bernd": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 60,
+     "durchfuehrung": 55,
+     "energie": 52,
+     "fachgespraech": 64
+    },
+    "mep": {
+     "teilgebiet": "energie",
+     "muendlich": 75,
+     "ihkVeranlasst": false
+    }
+   },
+   "Clara": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 50,
+     "durchfuehrung": 55,
+     "energie": 12,
+     "fachgespraech": 50
+    },
+    "mep": {
+     "teilgebiet": "planung",
+     "muendlich": 65,
+     "ihkVeranlasst": true
+    }
+   },
+   "Dirk": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 30,
+     "durchfuehrung": 55,
+     "energie": 60,
+     "fachgespraech": 37
+    },
+    "mep": {
+     "teilgebiet": "planung",
+     "muendlich": null,
+     "ihkVeranlasst": false
+    }
+   },
+   "Eva": {
+    "finaleTeilpunkte": {
+     "wiso": null,
+     "planung": null,
+     "durchfuehrung": null,
+     "energie": null,
+     "fachgespraech": null
+    },
+    "mep": null
+   },
+   "Fritz": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 60,
+     "durchfuehrung": 55,
+     "energie": 60,
+     "fachgespraech": null
+    },
+    "mep": null
+   },
+   "Bernd (W)": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 60,
+     "durchfuehrung": 55,
+     "energie": 52,
+     "fachgespraech": 64
+    },
+    "mep": null
+   },
+   "Clara (W)": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 50,
+     "durchfuehrung": 55,
+     "energie": 60,
+     "fachgespraech": 70
+    },
+    "mep": null
+   },
+   "Dirk (W)": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 42,
+     "durchfuehrung": 55,
+     "energie": 60,
+     "fachgespraech": null
+    },
+    "mep": {
+     "teilgebiet": "planung",
+     "muendlich": null,
+     "ihkVeranlasst": false
+    }
+   },
+   "Gerda": {
+    "finaleTeilpunkte": {
+     "wiso": 69,
+     "planung": 60,
+     "durchfuehrung": null,
+     "energie": null,
+     "fachgespraech": 8
+    },
+    "mep": null
+   },
+   "Zoe": {
+    "finaleTeilpunkte": {
+     "wiso": null,
+     "planung": null,
+     "durchfuehrung": null,
+     "energie": null,
+     "fachgespraech": null
+    },
+    "mep": null
+   }
+  }
+ }
+}
