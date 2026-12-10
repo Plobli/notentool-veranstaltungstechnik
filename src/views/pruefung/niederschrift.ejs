@@ -71,5 +71,10 @@
         </tbody>
       </table>
     </div>
+    <% if (seite.mepIhkText) { %>
+      <p class="hinweis">
+        MEp auf Veranlassung der IHK (Anrechnung bei Wiederholung): <strong><%= seite.mepIhkText %></strong>.
+      </p>
+    <% } %>
   <% } %>
 <% } %>

@@ -55,6 +55,9 @@
         Punkte je Prüfungsbereich (0–100). Rot: unter 50 Punkten.
         W: Wiederholer bzw. aus dem Vortermin übernommener Bereich.
         MEp: Mündliche Ergänzungsprüfung (schriftliches Ergebnis und mündliche Ergänzung im Verhältnis 2:1).
+        <% if (a.zeilen.some(z => z.mep && z.mep.ihkVeranlasst)) { %>
+          „(MEp)“ im Status: MEp auf Veranlassung der IHK – sie ändert das Bestehen in diesem Termin nicht, der Bereich wird bei einer Wiederholung angerechnet, wenn er mindestens 50 Punkte erreicht.
+        <% } %>
         <% if (a.zeilen.some(z => z.schriftlichOhnePunkte)) { %>
           „bestanden“ ohne Punkte: schriftliche Prüfung aus einer älteren Prüfung als bestanden übernommen, Punkte nicht bekannt.
         <% } %>
