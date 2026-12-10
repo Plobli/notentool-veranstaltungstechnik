@@ -12,9 +12,8 @@ backups/
 # Secrets
 .env
 
-# Interne / KI-Arbeitsdaten, Planungs- & Testdokumente
+# Interne / KI-Arbeitsdaten, Planungsdokumente
 .superpowers/
 .claude/
 docs/
-tests/
 Dokumente/
