@@ -180,7 +180,7 @@
             <tr class="gesamt-zeile">
               <td class="feld-name">Gesamt schriftlich (gewichtet)</td>
               <% boegen.forEach(b => { %>
-                <td class="gesamt-ergebnis punkte-status <%= b.ergebnis.bestanden ? 'bestanden' : 'durchgefallen' %>"
+                <td class="gesamt-ergebnis punkte-status <%= b.ergebnis.bestanden ? 'bestanden' : (b.ergebnis.offen ? 'offen' : 'durchgefallen') %>"
                     <%- b.prueferId === null ? 'data-pruefling="'+gewaehlt.id+'"' : '' %>>
                   <%= b.ergebnis.gesamt %>
                 </td>
@@ -191,11 +191,12 @@
               <% boegen.forEach(b => {
                    let t, k;
                    if (b.ergebnis.bestanden) { t='bestanden'; k='bestanden'; }
+                   else if (b.ergebnis.offen) { t='offen'; k='offen'; }
                    else if (b.ergebnis.mepMoeglich) { t='nicht bestanden · MEp möglich'; k='mep'; }
                    else { t='nicht bestanden'; k='durchgefallen'; } %>
                 <td class="gesamt-status <%= k %>" <%- b.prueferId === null ? 'data-pruefling="'+gewaehlt.id+'"' : '' %>>
                   <span class="gesamt-status-text"><%= t %></span>
-                  <span class="mep-hinweis" data-pruefling="<%= gewaehlt.id %>"><%= b.ergebnis.mepMoeglich ? b.ergebnis.mepText : '' %></span>
+                  <span class="mep-hinweis" data-pruefling="<%= gewaehlt.id %>"><%= b.ergebnis.offen ? 'Gesamtergebnis hängt vom Fachgespräch ab' : (b.ergebnis.mepMoeglich ? b.ergebnis.mepText : '') %></span>
                 </td>
               <% }) %>
             </tr>

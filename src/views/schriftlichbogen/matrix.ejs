@@ -253,7 +253,7 @@
               <td class="feld-name">Gesamt schriftlich (gewichtet)</td>
               <% pruefliche.forEach(p => {
                    const erg = ergebnisse.get(p.id); %>
-                <td class="gesamt-ergebnis punkte-status <%= erg.bestanden ? 'bestanden' : 'durchgefallen' %>"
+                <td class="gesamt-ergebnis punkte-status <%= erg.bestanden ? 'bestanden' : (erg.offen ? 'offen' : 'durchgefallen') %>"
                   data-pruefling="<%= p.id %>">
                   <%= ohnePunkte.has(p.id) ? 'bestanden' : erg.gesamt %>
                 </td>
@@ -265,13 +265,14 @@
                    const erg = ergebnisse.get(p.id);
                    let statusText, statusKlasse;
                    if (erg.bestanden) { statusText = 'bestanden'; statusKlasse = 'bestanden'; }
+                   else if (erg.offen) { statusText = 'offen'; statusKlasse = 'offen'; }
                    else if (erg.mepMoeglich) { statusText = 'nicht bestanden · MEp möglich'; statusKlasse = 'mep'; }
                    else { statusText = 'nicht bestanden'; statusKlasse = 'durchgefallen'; } %>
                 <td class="gesamt-status <%= statusKlasse %>"
                   data-pruefling="<%= p.id %>"
                   title="MEp = mündliche Ergänzungsprüfung">
                   <span class="gesamt-status-text"><%= statusText %></span>
-                  <span class="mep-hinweis" data-pruefling="<%= p.id %>"><%= erg.mepMoeglich ? erg.mepText : '' %></span>
+                  <span class="mep-hinweis" data-pruefling="<%= p.id %>"><%= erg.offen ? 'Gesamtergebnis hängt vom Fachgespräch ab' : (erg.mepMoeglich ? erg.mepText : '') %></span>
                 </td>
               <% }) %>
             </tr>

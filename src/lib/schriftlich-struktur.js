@@ -17,6 +17,8 @@ const TEILGEBIETE = [
   {
     key: 'wiso',
     name: 'WISO',
+    // Kurzname für knappe Statustexte (z. B. "Planung bestanden (MEp)").
+    kurz: 'WISO',
     // Zusätzliches gebundenes Feld vor den Unterpunkten.
     gebunden: true,
     // Wertebereich des gebundenen Rohwerts.
@@ -34,6 +36,7 @@ const TEILGEBIETE = [
   {
     key: 'planung',
     name: 'Planen der Veranstaltungstechnik',
+    kurz: 'Planung',
     gebunden: false,
     felder: uFelder(10),
     streichung: false,
@@ -45,6 +48,7 @@ const TEILGEBIETE = [
   {
     key: 'durchfuehrung',
     name: 'Planen der Veranstaltungsdurchführung',
+    kurz: 'Durchführung',
     gebunden: false,
     felder: uFelder(11),
     streichung: false,
@@ -56,6 +60,7 @@ const TEILGEBIETE = [
   {
     key: 'energie',
     name: 'Energieversorgung',
+    kurz: 'Energie',
     gebunden: false,
     felder: uFelder(5),
     streichung: false,

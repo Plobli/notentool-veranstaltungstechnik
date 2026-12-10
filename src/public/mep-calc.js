@@ -4,11 +4,15 @@
 // Liste von Protokoll-Zeilen (Thema, Begründung, Skalenwert) wie beim
 // Fachgespräch. Auto-Save von Bereichswahl + Zeilen; der Server rechnet das
 // Bereichsergebnis 2:1 (schriftlich:mündlich) und das Bestehen zurück.
+// Bei einer MEP auf Veranlassung der IHK (data-ihk="1") ist jeder Bereich < 50
+// wählbar; Statustext und -farbe kommen fertig vom Server, damit Bogen und
+// Übersicht dasselbe zeigen.
 (function () {
   const root = document.getElementById('mep-form');
   if (!root) return;
   const prueflingId = root.dataset.pruefling;
   const terminSlug = root.dataset.terminSlug;
+  const ihkVeranlasst = root.dataset.ihk === '1';
   const feldUrl = `/pruefung/${terminSlug}/mep/${prueflingId}/feld`;
   const statusEl = document.getElementById('autosave-status');
   if (statusEl) statusEl.textContent = 'Eingaben werden automatisch gespeichert.';
@@ -47,22 +51,31 @@
     const bereich = root.querySelector('.mep-bereich-nach');
     if (bereich) {
       bereich.textContent = data.wirksam ? data.bereichNachMep : '–';
-      const bestanden = data.wirksam && data.bereichNachMep >= 50;
-      bereich.classList.toggle('bestanden', bestanden);
-      bereich.classList.toggle('durchgefallen', data.wirksam && !bestanden);
+      const bestanden = data.wirksam && data.bereichBestanden;
+      bereich.classList.toggle('bestanden', Boolean(bestanden));
+      bereich.classList.toggle('durchgefallen', Boolean(data.wirksam && !bestanden));
     }
 
     const status = root.querySelector('.mep-status');
     if (status) {
-      status.classList.toggle('bestanden', data.wirksam && data.bestanden);
-      status.classList.toggle('durchgefallen', data.wirksam && !data.bestanden);
-      const txt = status.querySelector('.mep-status-text');
-      if (txt) {
-        txt.textContent = !data.wirksam
-          ? '–'
-          : data.bestanden ? 'bestanden' : 'nicht bestanden';
+      // Text und Klasse liefert der Server (mepStatus()).
+      for (const k of ['bestanden', 'offen', 'durchgefallen']) {
+        status.classList.toggle(k, data.statusKlasse === k);
       }
+      const txt = status.querySelector('.mep-status-text');
+      if (txt) txt.textContent = data.statusText;
     }
+
+    // Option "auf Veranlassung der IHK": abwählbar nur, solange der gewählte
+    // Bereich auch regulär zulässig ist.
+    const ihkBox = document.getElementById('mep-ihk');
+    if (ihkBox) ihkBox.disabled = Boolean(data.ihkErzwungen);
+    const ihkErzwungen = document.querySelector('.mep-ihk-erzwungen');
+    if (ihkErzwungen) ihkErzwungen.hidden = !data.ihkErzwungen;
+
+    // Nach erfolgreichem Speichern existiert eine MEP: Löschen anbieten.
+    const loeschen = document.querySelector('.mep-loeschen');
+    if (loeschen) loeschen.hidden = false;
   }
 
   function leseZeilen() {
@@ -93,7 +106,7 @@
       const res = await fetch(feldUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ teilgebiet, zeilen: leseZeilen() }),
+        body: JSON.stringify({ teilgebiet, zeilen: leseZeilen(), ihkVeranlasst }),
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       ergebnisseAnwenden(await res.json());

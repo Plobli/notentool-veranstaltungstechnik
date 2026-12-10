@@ -172,10 +172,12 @@ table.bogen .gesamt-status-zeile td.feld-name { font-weight: 600; color: var(--g
 table.bogen td.punkte-status { font-weight: 600; }
 table.bogen td.punkte-status.bestanden { background: var(--green-light); color: var(--green); }
 table.bogen td.punkte-status.durchgefallen { background: var(--red-light); color: var(--red); }
+table.bogen td.punkte-status.offen { background: var(--g-400); color: var(--g-1100); }
 table.bogen td.gesamt-status { font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.03em; }
 table.bogen td.gesamt-status.bestanden { background: var(--green-light); color: var(--green); }
 table.bogen td.gesamt-status.durchgefallen { background: var(--red-light); color: var(--red); }
 table.bogen td.gesamt-status.mep { background: var(--amber-light); color: #8a5a00; }
+table.bogen td.gesamt-status.offen { background: var(--g-400); color: var(--g-1100); }
 .gesamt-status-text { display: block; }
 .mep-hinweis:not(:empty) { display: block; margin-top: 2px; font-size: 0.6875rem;
   font-weight: normal; text-transform: none; letter-spacing: 0; }
@@ -401,6 +403,11 @@ table.fg-gesamt-tabelle .fg-status { white-space: normal; text-align: right; }
 .status-grund { display: block; margin-top: 0.2rem; font-size: 0.75rem; color: var(--g-1000); line-height: 1.3; }
 
 /* Mündliche Ergänzungsprüfung: Bereichswahl */
+.mep-ihk-option { margin: var(--space-4) 0; }
+.mep-ihk-label { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; cursor: pointer; }
+.mep-ihk-hinweis { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3);
+  background: var(--amber-light); border-radius: 6px; color: #8a5a00; }
+.mep-loeschen { margin: var(--space-5) 0 0; }
 .mep-bereichswahl { margin: var(--space-4) 0; }
 .mep-bereich-optionen { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .mep-bereich-option {

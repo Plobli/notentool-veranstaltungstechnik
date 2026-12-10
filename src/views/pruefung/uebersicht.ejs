@@ -58,10 +58,13 @@
                 <td class="<%= v !== null && v < 50 ? 'zelle-krit' : '' %>"><%- v === null ? '<span class="wert-leer">unbewertet</span>' : v %><% if (ueb) { %><span class="ueb-mark" title="aus Vortermin übernommen (Wiederholer)">W</span><% } %></td>
               <% }) %>
               <% if (b.ergebnis) { %>
-                <td class="<%= b.ergebnis.gesamt < 50 ? 'zelle-krit' : '' %>"><%= b.ergebnis.gesamt %></td>
+                <td class="<%= b.ergebnis.gesamt < 50 && !b.ergebnis.offen ? 'zelle-krit' : '' %>"><%= b.ergebnis.gesamt %></td>
                 <td class="status-zelle">
                   <% if (b.ergebnis.bestanden) { %>
                     <span class="status-pille status-ok">bestanden</span>
+                  <% } else if (b.ergebnis.offen) { %>
+                    <span class="status-pille status-offen">offen</span>
+                    <span class="status-grund">Gesamtergebnis hängt vom Fachgespräch ab</span>
                   <% } else { %>
                     <span class="status-pille status-fail">nicht bestanden</span>
                     <% if (b.ergebnis.mepMoeglich) { %><span class="status-grund"><%= b.ergebnis.mepText %></span><% } %>

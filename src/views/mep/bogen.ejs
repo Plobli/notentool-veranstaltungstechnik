@@ -9,19 +9,48 @@
   <% }) %>
 </div>
 
+<% if (ihkMoeglich) { %>
+  <!-- Sonderfall: MEp auf Veranlassung der IHK. Bewusst zu wählen; die reguläre
+       Logik (§ 20 Abs. 3) bleibt Standard. -->
+  <form method="post" action="/pruefung/<%= termin.slug %>/mep/<%= pruefling.id %>/option" class="mep-ihk-option">
+    <label class="mep-ihk-label">
+      <input type="checkbox" name="ihk_veranlasst" value="1" id="mep-ihk"
+             <%= ihk ? 'checked' : '' %> <%= ihkErzwungen ? 'disabled' : '' %>
+             onchange="this.form.submit()">
+      MEp auf Veranlassung der IHK (Anrechnung bei Wiederholung)
+    </label>
+    <noscript><button type="submit" class="btn">Übernehmen</button></noscript>
+    <% if (ihk) { %>
+      <p class="hinweis mep-ihk-hinweis">
+        Diese MEp ändert das Bestehen in diesem Termin <strong>nicht</strong>. Wählbar ist jeder
+        schriftliche Bereich unter 50 Punkten. Erreicht der Bereich nach der MEp mindestens
+        50 Punkte, wird er bei einer Wiederholung angerechnet.
+        <span class="mep-ihk-erzwungen" <%= ihkErzwungen ? '' : 'hidden' %>>
+          Der gewählte Bereich ist nur über diese Option zulässig, deshalb lässt sie sich nicht abwählen.
+        </span>
+      </p>
+    <% } %>
+  </form>
+<% } %>
+
 <% if (auswahl.length === 0) { %>
   <p class="hinweis erklaerung">
     Für <strong><%= pruefling.name %></strong> ist derzeit <strong>keine</strong> mündliche
     Ergänzungsprüfung möglich: Es gibt keinen schriftlichen Bereich, der schlechter als
     „ausreichend“ bewertet ist und in dem die MEp für das Bestehen den Ausschlag geben kann.
+    <% if (ihkMoeglich) { %>
+      Hat die IHK trotzdem eine MEp angesetzt, lässt sie sich über die Option oben eintragen.
+    <% } %>
   </p>
 <% } else { %>
 
   <div id="mep-form"
        data-pruefling="<%= pruefling.id %>"
-       data-termin-slug="<%= termin.slug %>">
+       data-termin-slug="<%= termin.slug %>"
+       data-ihk="<%= ihk ? '1' : '0' %>">
 
-    <!-- Bereichswahl: nur ausschlaggebende Bereiche (genau einer). -->
+    <!-- Bereichswahl: regulär nur ausschlaggebende Bereiche, auf Veranlassung
+         der IHK jeder Bereich unter 50 (immer genau einer). -->
     <section class="mep-bereichswahl">
       <h3>Zu ergänzender Prüfungsbereich</h3>
       <p class="hinweis erklaerung">Es kann genau <strong>ein</strong> Bereich mündlich ergänzt werden.</p>
@@ -31,10 +60,7 @@
             <input type="radio" name="mep-teilgebiet" value="<%= a.key %>"
                    <%= a.key === gewaehltesTeilgebiet ? 'checked' : '' %>>
             <span class="mep-bereich-name"><%= a.name %></span>
-            <span class="hinweis">schriftlich <%= a.schriftlich %><%=
-              a.noetigeMuendlich !== null && a.noetigeMuendlich !== undefined
-                ? ' · mündlich mind. ' + a.noetigeMuendlich + ' nötig'
-                : '' %></span>
+            <span class="hinweis">schriftlich <%= a.schriftlich %><%= a.hinweis ? ' · ' + a.hinweis : '' %></span>
           </label>
         <% }) %>
       </div>
@@ -116,10 +142,8 @@
         </tr>
         <tr class="gesamt-status-zeile">
           <td colspan="3" class="feld-name">Gesamtergebnis nach MEp</td>
-          <td class="mep-status gesamt-status <%= mepInfo.wirksam ? (mepInfo.bestanden ? 'bestanden' : 'durchgefallen') : '' %>">
-            <span class="mep-status-text">
-              <% if (!mepInfo.wirksam) { %>–<% } else { %><%= mepInfo.bestanden ? 'bestanden' : 'nicht bestanden' %><% } %>
-            </span>
+          <td class="mep-status gesamt-status <%= mepInfo.statusKlasse %>">
+            <span class="mep-status-text"><%= mepInfo.statusText %></span>
           </td>
         </tr>
       </tbody>
@@ -136,3 +160,11 @@
 
   <script src="/mep-calc.js"></script>
 <% } %>
+
+<!-- Gespeicherte MEp löschen. Ohne gespeicherte MEp verborgen; mep-calc.js
+     blendet den Knopf nach dem ersten Speichern ein. -->
+<form method="post" action="/pruefung/<%= termin.slug %>/mep/<%= pruefling.id %>/loeschen"
+      class="mep-loeschen" <%= hatEingabe ? '' : 'hidden' %>
+      onsubmit="return confirm('MEp von <%= pruefling.name.replace(/'/g, "\\'") %> wirklich löschen? Bereichswahl, Protokoll und Bewertung gehen verloren.<%= hatWiederholer ? ' Achtung: Ein Wiederholer übernimmt Ergebnisse dieses Prüflings – ein durch die MEp bestandener Bereich gilt dort dann wieder als offen.' : '' %>');">
+  <button type="submit" class="btn btn-klein">MEp löschen</button>
+</form>

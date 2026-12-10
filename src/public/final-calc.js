@@ -99,7 +99,9 @@
     return Math.round(summe * rw.wert);
   }
 
-  // Gewichtetes Gesamt + Bestehen (wie pruefeBestehen()).
+  // Gewichtetes Gesamt + Bestehen (wie pruefeBestehen() ohne Fachgespräch):
+  // Sind die Bereichsbedingungen erfüllt, das schriftliche Gesamt aber < 50,
+  // entscheidet erst das Fachgespräch – Status "offen".
   function gesamtRechnen(punkteJeTg) {
     let sumGew = 0, sumG = 0, sperr = true, sechser = 0, fuenfer = 0;
     for (const tg of S.teilgebiete) {
@@ -111,8 +113,10 @@
       else if (p < S.bestehen) fuenfer += 1;
     }
     const gewichtet = sumG ? Math.round(sumGew / sumG) : 0;
-    const bestanden = gewichtet >= S.bestehen && sperr && sechser === 0 && fuenfer <= 1;
-    return { gewichtet, bestanden };
+    const bereicheOk = sperr && sechser === 0 && fuenfer <= 1;
+    const bestanden = bereicheOk && gewichtet >= S.bestehen;
+    const offen = bereicheOk && gewichtet < S.bestehen;
+    return { gewichtet, bestanden, offen };
   }
 
   function statusKlassen(el, bestanden) {
@@ -163,9 +167,14 @@
         statusKlassen(cell, p >= S.bestehen);
       }
     }
-    const { gewichtet, bestanden } = gesamtRechnen(punkteJeTg);
+    const { gewichtet, bestanden, offen } = gesamtRechnen(punkteJeTg);
     const g = root.querySelector(`.gesamt-ergebnis[data-pruefling="${prueflingId}"]`);
-    if (g) { g.textContent = gewichtet; statusKlassen(g, bestanden); }
+    if (g) {
+      g.textContent = gewichtet;
+      statusKlassen(g, bestanden);
+      g.classList.toggle('offen', offen);
+      if (offen) g.classList.remove('durchgefallen');
+    }
     // Nur Gesamtpunkte/Bestehen sind clientseitig sicher rechenbar. Die
     // MEP-Möglichkeit (komplexe §20-Logik) bleibt dem Server überlassen: die
     // MEP-Anzeige wird hier NICHT überschrieben, sondern erst durch die Antwort
@@ -176,14 +185,20 @@
       const txt = st.querySelector('.gesamt-status-text');
       const mep = st.querySelector('.mep-hinweis');
       if (bestanden) {
-        st.classList.remove('durchgefallen', 'mep');
+        st.classList.remove('durchgefallen', 'mep', 'offen');
         st.classList.add('bestanden');
         if (txt) txt.textContent = 'bestanden';
         if (mep) mep.textContent = '';
+      } else if (offen) {
+        st.classList.remove('bestanden', 'durchgefallen', 'mep');
+        st.classList.add('offen');
+        if (txt) txt.textContent = 'offen';
+        if (mep) mep.textContent = 'Gesamtergebnis hängt vom Fachgespräch ab';
       } else {
         // Nicht bestanden: Bestanden-Optik entfernen, aber eine bestehende
         // MEP-Kennzeichnung (Klasse + Hinweis) unangetastet lassen.
-        st.classList.remove('bestanden');
+        if (st.classList.contains('offen') && mep) mep.textContent = '';
+        st.classList.remove('bestanden', 'offen');
         const mepAktiv = st.classList.contains('mep');
         if (!mepAktiv) st.classList.add('durchgefallen');
         if (txt) txt.textContent = mepAktiv ? 'nicht bestanden · MEp möglich' : 'nicht bestanden';
@@ -198,17 +213,22 @@
     const txt = st.querySelector('.gesamt-status-text');
     const mep = st.querySelector('.mep-hinweis');
     if (data.bestanden) {
-      st.classList.remove('durchgefallen', 'mep');
+      st.classList.remove('durchgefallen', 'mep', 'offen');
       st.classList.add('bestanden');
       if (txt) txt.textContent = 'bestanden';
       if (mep) mep.textContent = '';
+    } else if (data.offen) {
+      st.classList.remove('bestanden', 'durchgefallen', 'mep');
+      st.classList.add('offen');
+      if (txt) txt.textContent = 'offen';
+      if (mep) mep.textContent = 'Gesamtergebnis hängt vom Fachgespräch ab';
     } else if (data.mepMoeglich) {
-      st.classList.remove('bestanden', 'durchgefallen');
+      st.classList.remove('bestanden', 'durchgefallen', 'offen');
       st.classList.add('mep');
       if (txt) txt.textContent = 'nicht bestanden · MEp möglich';
       if (mep) mep.textContent = data.mepText || '';
     } else {
-      st.classList.remove('bestanden', 'mep');
+      st.classList.remove('bestanden', 'mep', 'offen');
       st.classList.add('durchgefallen');
       if (txt) txt.textContent = 'nicht bestanden';
       if (mep) mep.textContent = '';
