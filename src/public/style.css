@@ -172,10 +172,12 @@ table.bogen .gesamt-status-zeile td.feld-name { font-weight: 600; color: var(--g
 table.bogen td.punkte-status { font-weight: 600; }
 table.bogen td.punkte-status.bestanden { background: var(--green-light); color: var(--green); }
 table.bogen td.punkte-status.durchgefallen { background: var(--red-light); color: var(--red); }
+table.bogen td.punkte-status.offen { background: var(--g-400); color: var(--g-1100); }
 table.bogen td.gesamt-status { font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.03em; }
 table.bogen td.gesamt-status.bestanden { background: var(--green-light); color: var(--green); }
 table.bogen td.gesamt-status.durchgefallen { background: var(--red-light); color: var(--red); }
 table.bogen td.gesamt-status.mep { background: var(--amber-light); color: #8a5a00; }
+table.bogen td.gesamt-status.offen { background: var(--g-400); color: var(--g-1100); }
 .gesamt-status-text { display: block; }
 .mep-hinweis:not(:empty) { display: block; margin-top: 2px; font-size: 0.6875rem;
   font-weight: normal; text-transform: none; letter-spacing: 0; }

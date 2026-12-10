@@ -192,8 +192,6 @@ function ladeTerminErgebnisse(db, terminId) {
         punkteJeBereich[t.key] = 0;
       }
     }
-    const gesamtInfo = berechneSchriftlichGesamt(punkteJeBereich);
-
     // Fachgespräch berechnen; für Wiederholer ggf. aus dem Vortermin übernehmen.
     const fgErg = berechneFachgespraech(f.zeilen, f.override);
     let fgPunkte = fgErg.gesamtpunkte;
@@ -204,6 +202,12 @@ function ladeTerminErgebnisse(db, terminId) {
       fgPunkte = uebernommen.fachgespraech;
       fgUebernommen = true;
     }
+    const fgErfasst = f.hat || fgUebernommen;
+    // Für das Gesamtergebnis (§20: alle 5 Bereiche) zählt das Fachgespräch nur,
+    // wenn es erfasst ist; sonst bleibt die Bestehensprüfung vorläufig.
+    const fgFuerGesamt = fgErfasst ? fgPunkte : null;
+
+    const gesamtInfo = berechneSchriftlichGesamt(punkteJeBereich, fgFuerGesamt);
 
     // Bereichswerte: null, wenn keinerlei Eingabe; sonst berechneter Wert.
     const bereiche = {
@@ -238,7 +242,8 @@ function ladeTerminErgebnisse(db, terminId) {
     const mepInfo = berechneMep(
       punkteJeBereich,
       m && m.teilgebiet,
-      m && m.muendlich
+      m && m.muendlich,
+      fgFuerGesamt
     );
     let mepBlock = null;
     if (mepInfo.wirksam) {
@@ -253,6 +258,7 @@ function ladeTerminErgebnisse(db, terminId) {
         bereichNachMep: mepInfo.bereichNachMep,
         gesamt: mepInfo.gewichtet,
         bestanden: mepInfo.bestanden,
+        offen: mepInfo.offen,
         gesamtAlles: gesamtAllesNachMep,
       };
     }
@@ -262,13 +268,12 @@ function ladeTerminErgebnisse(db, terminId) {
     const hatSchriftlich = s.hat.wiso || s.hat.planung || s.hat.durchfuehrung || s.hat.energie
       || (uebernommen && Object.keys(uebernommeneBereiche).length > 0);
     const massgeblich = mepInfo.wirksam ? mepInfo.punkteNachMep : punkteJeBereich;
-    const gruende = hatSchriftlich ? bestehensGruende(massgeblich) : [];
+    const gruende = hatSchriftlich ? bestehensGruende(massgeblich, fgFuerGesamt) : [];
 
     // Gesamt-Bestehen der Abschlussprüfung: schriftlich (nach §20/MEp) bestanden
     // UND Fachgespräch >= 50. Solange ein Pflichtteil noch nicht erfasst ist,
     // gilt der Status als "offen" (nicht voreilig "nicht bestanden").
     const schriftlichBestanden = mepInfo.wirksam ? mepInfo.bestanden : gesamtInfo.bestanden;
-    const fgErfasst = f.hat || fgUebernommen;
     const fgBestanden = fgErfasst && fgPunkte >= BESTEHENSGRENZE;
     let gesamtStatus; // 'bestanden' | 'nicht_bestanden' | 'offen'
     // Solange nicht ALLE schriftlichen Bereiche erfasst sind (z. B. ein noch zu
@@ -294,6 +299,7 @@ function ladeTerminErgebnisse(db, terminId) {
       schriftlich: {
         gesamt: schriftlichVollstaendig ? gesamtInfo.gewichtet : null,
         bestanden: gesamtInfo.bestanden,
+        offen: gesamtInfo.offen,
         mepMoeglich: gesamtInfo.mepMoeglich,
         mepBereiche: gesamtInfo.mepBereiche,
         mepDetails: gesamtInfo.mepDetails,
@@ -455,6 +461,7 @@ function ladeEinzelbewertungen(db, termin, eigenerPrueferId) {
         ergebnis = {
           gesamt: g.gewichtet,
           bestanden: g.bestanden,
+          offen: g.offen,
           mepMoeglich: g.mepMoeglich,
           mepText: mepTextVon(g.mepDetails),
         };

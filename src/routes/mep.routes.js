@@ -120,7 +120,7 @@ router.get('/pruefung/:slug/mep/:prueflingId', requireAuth, ladeTermin, (req, re
   }
   const bewertet = zeilen.some((z) => z.skala !== '');
   const muendlich = bewertet ? bereichPunkte(zeilen) : null;
-  const mepInfo = berechneMep(punkteJeBereich, gewaehltesTeilgebiet, muendlich);
+  const mepInfo = berechneMep(punkteJeBereich, gewaehltesTeilgebiet, muendlich, eintrag.bereiche.fachgespraech);
 
   res.render('mep/bogen', {
     title: `Mündliche Ergänzungsprüfung – ${pruefling.name}`,
@@ -176,7 +176,7 @@ router.post('/pruefung/:slug/mep/:prueflingId/feld', requireAuth, ladeTermin, ex
   const geladen = ladeZeilenListe(protokoll);
   const bewertet = geladen.some((z) => z.skala !== '');
   const muendlich = bewertet ? bereichPunkte(geladen) : null;
-  const mepInfo = berechneMep(punkteJeBereich, teilgebiet, muendlich);
+  const mepInfo = berechneMep(punkteJeBereich, teilgebiet, muendlich, eintrag.bereiche.fachgespraech);
 
   res.json({
     muendlich,
@@ -184,6 +184,7 @@ router.post('/pruefung/:slug/mep/:prueflingId/feld', requireAuth, ladeTermin, ex
     bereichNachMep: mepInfo.bereichNachMep,
     gesamt: mepInfo.gewichtet,
     bestanden: mepInfo.bestanden,
+    offen: mepInfo.offen,
     wirksam: mepInfo.wirksam,
   });
 });

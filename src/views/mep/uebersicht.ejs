@@ -48,9 +48,9 @@
               –
             <% } %>
           </td>
-          <td class="<%= u.mep ? (u.mep.bestanden ? 'ok' : 'error') : '' %>">
+          <td class="<%= u.mep ? (u.mep.bestanden ? 'ok' : (u.mep.offen ? '' : 'error')) : '' %>">
             <% if (u.mep) { %>
-              <%= u.mep.bestanden ? 'bestanden' : 'nicht bestanden' %>
+              <%= u.mep.bestanden ? 'bestanden' : (u.mep.offen ? 'offen – Fachgespräch fehlt' : 'nicht bestanden') %>
             <% } else { %>
               –
             <% } %>

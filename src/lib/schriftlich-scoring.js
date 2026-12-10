@@ -11,6 +11,14 @@ const {
   UNGENUEGEND_GRENZE,
   uFelder,
 } = require('./schriftlich-struktur');
+const { berechneGesamtAlles } = require('./gesamt-scoring');
+
+// Fachgespräch-Punkte als Zahl oder null, wenn (noch) kein Wert vorliegt.
+function fgWert(fachgespraech) {
+  if (fachgespraech === null || fachgespraech === undefined) return null;
+  const n = Number(fachgespraech);
+  return Number.isFinite(n) ? n : null;
+}
 
 // Wert eines Feldes als Zahl; null/undefined -> 0.
 function zahl(eintrag) {
@@ -125,14 +133,29 @@ function berechneSchriftlich(punkteProTeilgebiet) {
 
 // Wertet die Bestehensbedingungen für ein konkretes Punkte-Objekt aus –
 // entsprechend der offiziellen IHK-Bestehenstabelle (Fachkraft für
-// Veranstaltungstechnik) bzw. §20 Abs. 2 VfAusbV, auf die schriftlichen
-// Bereiche übertragen (Projekt ausgeklammert):
-//   1. Gesamtergebnis (gewichtet) >= BESTEHENSGRENZE
+// Veranstaltungstechnik) bzw. §20 Abs. 2 VfAusbV:
+//   1. Gesamtergebnis >= BESTEHENSGRENZE. Das "Gesamtergebnis" der Verordnung
+//      ist das gewichtete Ergebnis über ALLE fünf Prüfungsbereiche, also
+//      inklusive Projekt/Fachgespräch (siehe gesamt-scoring.js).
 //   2. jedes Sperrfach (Energieversorgung) >= BESTEHENSGRENZE
-//   3. kein Bereich "ungenügend" (Note 6, < UNGENUEGEND_GRENZE)
-//   4. höchstens EIN Bereich "mangelhaft" (Note 5, UNGENUEGEND_GRENZE..49)
-// Rückgabe: { gewichtet, bestanden }.
-function pruefeBestehen(teilgebietePunkte) {
+//   3. kein schriftlicher Bereich "ungenügend" (Note 6, < UNGENUEGEND_GRENZE)
+//   4. höchstens EIN schriftlicher Bereich "mangelhaft" (Note 5, 30..49)
+// Das Fachgespräch selbst (>= 50) prüft termin-ergebnisse.js separat.
+//
+// fachgespraech: Punkte des Fachgesprächs (0–100) oder null/undefined, solange
+//   es noch nicht vorliegt. Dann lässt sich das Gesamtergebnis noch nicht
+//   bilden. Sind die Bedingungen 2–4 erfüllt und liegt das schriftliche Gesamt
+//   bereits bei >= 50, gilt der schriftliche Teil als bestanden (mit einem
+//   Fachgespräch >= 50 ist dann auch das Gesamtergebnis >= 50). Liegt es
+//   darunter, entscheidet erst das Fachgespräch: Status "offen".
+//
+// Rückgabe: { gewichtet, gesamtAlles, gesamtMassgeblich, bestanden, offen }
+//   gewichtet:         gewichtetes schriftliches Gesamt (Anzeige)
+//   gesamtAlles:       Gesamt über alle 5 Bereiche, null ohne Fachgespräch
+//   gesamtMassgeblich: der für Bedingung 1 verwendete Wert
+//   offen:             true, wenn nur noch das (fehlende) Fachgespräch
+//                      entscheidet; bestanden ist dann false
+function pruefeBestehen(teilgebietePunkte, fachgespraech) {
   let summeGewichtet = 0;
   let summeGewichte = 0;
   let sperrfachErfuellt = true;
@@ -150,19 +173,22 @@ function pruefeBestehen(teilgebietePunkte) {
   }
 
   const gewichtet = summeGewichte ? Math.round(summeGewichtet / summeGewichte) : 0;
-  const bestanden =
-    gewichtet >= BESTEHENSGRENZE &&
-    sperrfachErfuellt &&
-    anzahlSechser === 0 &&
-    anzahlFuenfer <= 1;
-  return { gewichtet, bestanden };
+  const fg = fgWert(fachgespraech);
+  const gesamtAlles =
+    fg === null ? null : berechneGesamtAlles({ ...teilgebietePunkte, fachgespraech: fg });
+  const gesamtMassgeblich = gesamtAlles === null ? gewichtet : gesamtAlles;
+  const bereicheErfuellt = sperrfachErfuellt && anzahlSechser === 0 && anzahlFuenfer <= 1;
+  const bestanden = bereicheErfuellt && gesamtMassgeblich >= BESTEHENSGRENZE;
+  const offen = bereicheErfuellt && gesamtAlles === null && gewichtet < BESTEHENSGRENZE;
+  return { gewichtet, gesamtAlles, gesamtMassgeblich, bestanden, offen };
 }
 
 // Liefert die konkreten Gründe, warum ein Punktebild NICHT besteht – als kurze,
 // im Dashboard anzeigbare Texte. Leeres Array = alle Bedingungen erfüllt.
 // Spiegelt exakt die Regeln aus pruefeBestehen() wider.
-function bestehensGruende(teilgebietePunkte) {
-  const { gewichtet } = pruefeBestehen(teilgebietePunkte);
+// fachgespraech: wie bei pruefeBestehen() (optional).
+function bestehensGruende(teilgebietePunkte, fachgespraech) {
+  const { gesamtAlles, gesamtMassgeblich } = pruefeBestehen(teilgebietePunkte, fachgespraech);
   const gruende = [];
 
   const mangelhaft = []; // Note 5 (30..49), ohne Sperrfach (das wird separat genannt)
@@ -186,8 +212,9 @@ function bestehensGruende(teilgebietePunkte) {
   if (mangelhaft.length > 1) {
     gruende.push(`${mangelhaft.length} Bereiche mangelhaft (${mangelhaft.join(', ')})`);
   }
-  if (gewichtet < BESTEHENSGRENZE) {
-    gruende.push(`Gesamt unter 50 (${gewichtet})`);
+  // Ohne Fachgespräch steht das Gesamtergebnis noch nicht fest – kein Grund.
+  if (gesamtAlles !== null && gesamtMassgeblich < BESTEHENSGRENZE) {
+    gruende.push(`Gesamtergebnis unter 50 (${gesamtMassgeblich})`);
   }
   return gruende;
 }
@@ -203,13 +230,21 @@ function maxNachMep(schriftlich) {
   return nachMep(schriftlich, 100);
 }
 
+// Bestanden oder – ohne Fachgespräch – zumindest noch offen: eine MEP, die
+// dorthin führt, kann für das Bestehen den Ausschlag geben.
+function nichtGescheitert(teilgebietePunkte, fachgespraech) {
+  const r = pruefeBestehen(teilgebietePunkte, fachgespraech);
+  return r.bestanden || r.offen;
+}
+
 // Kleinste mündliche Punktzahl (0..100), mit der eine MEP im Bereich `key` die
-// Gesamtprüfung bestehen lässt. null, wenn selbst 100 nicht reicht.
-function noetigeMepPunkte(key, teilgebietePunkte) {
+// Gesamtprüfung bestehen lässt (ohne Fachgespräch: nicht mehr scheitern lässt).
+// null, wenn selbst 100 nicht reicht.
+function noetigeMepPunkte(key, teilgebietePunkte, fachgespraech) {
   const schriftlich = Number(teilgebietePunkte[key]) || 0;
   for (let m = 0; m <= 100; m++) {
     const hyp = { ...teilgebietePunkte, [key]: nachMep(schriftlich, m) };
-    if (pruefeBestehen(hyp).bestanden) return m;
+    if (nichtGescheitert(hyp, fachgespraech)) return m;
   }
   return null;
 }
@@ -220,9 +255,11 @@ function noetigeMepPunkte(key, teilgebietePunkte) {
 // Bereiche (das Projekt ist hier ausgeklammert).
 //
 // teilgebietePunkte: { [key]: number }  (Punkte je Teilgebiet, 0–100)
+// fachgespraech:     Punkte des Fachgesprächs oder null (noch nicht erfasst)
 //
 // Bestehensregel siehe pruefeBestehen():
-//   Gesamt>=50, Sperrfach(Energie)>=50, kein Bereich <30, höchstens ein 30..49.
+//   Gesamtergebnis (5 Bereiche) >= 50, Sperrfach(Energie) >= 50,
+//   kein Bereich < 30, höchstens ein 30..49.
 //
 // MEP (§20 Abs. 3): Ist die Prüfung nicht bestanden, wird geprüft, ob eine
 // mündliche Ergänzungsprüfung in EINEM schriftlichen Bereich (der <
@@ -231,15 +268,17 @@ function noetigeMepPunkte(key, teilgebietePunkte) {
 // Bedingungen erfüllt wären.
 //
 // Rückgabe:
-//   gewichtet:  gewichteter Gesamtwert 0–100 (Math.round)
-//   bestanden:  true, wenn alle drei Bedingungen erfüllt sind
+//   gewichtet:  gewichtetes schriftliches Gesamt 0–100 (Math.round)
+//   gesamtAlles: Gesamtergebnis über alle 5 Bereiche (null ohne Fachgespräch)
+//   bestanden:  true, wenn alle Bedingungen erfüllt sind
+//   offen:      true, wenn nur noch das fehlende Fachgespräch entscheidet
 //   mepMoeglich: true, wenn nicht bestanden, aber eine MEP das Bestehen
 //                erreichen kann
 //   mepBereiche: Keys der Bereiche, in denen eine MEP den Ausschlag geben kann
 //   mepDetails:  [{ key, noetigeMuendlich }] – nötige mündliche Punkte je Bereich
 //   bereiche:   { [key]: { punkte, bestanden, sperrfach, mepMoeglich,
 //                          noetigeMuendlich? } }
-function berechneSchriftlichGesamt(teilgebietePunkte) {
+function berechneSchriftlichGesamt(teilgebietePunkte, fachgespraech) {
   const bereiche = {};
   for (const tg of TEILGEBIETE) {
     const punkte = Number(teilgebietePunkte[tg.key]) || 0;
@@ -251,20 +290,20 @@ function berechneSchriftlichGesamt(teilgebietePunkte) {
     };
   }
 
-  const { gewichtet, bestanden } = pruefeBestehen(teilgebietePunkte);
+  const { gewichtet, gesamtAlles, bestanden, offen } = pruefeBestehen(teilgebietePunkte, fachgespraech);
 
   let mepMoeglich = false;
   const mepBereiche = [];
   const mepDetails = []; // { key, noetigeMuendlich } je möglichem MEP-Bereich
-  if (!bestanden) {
+  if (!bestanden && !offen) {
     // Für jeden schriftlichen Bereich < 50 prüfen, ob eine bestmögliche MEP in
     // GENAU diesem Bereich (alle anderen unverändert) zum Bestehen führt.
     for (const tg of TEILGEBIETE) {
       const punkte = Number(teilgebietePunkte[tg.key]) || 0;
       if (punkte >= BESTEHENSGRENZE) continue;
       const hypothetisch = { ...teilgebietePunkte, [tg.key]: maxNachMep(punkte) };
-      if (pruefeBestehen(hypothetisch).bestanden) {
-        const noetigeMuendlich = noetigeMepPunkte(tg.key, teilgebietePunkte);
+      if (nichtGescheitert(hypothetisch, fachgespraech)) {
+        const noetigeMuendlich = noetigeMepPunkte(tg.key, teilgebietePunkte, fachgespraech);
         mepMoeglich = true;
         mepBereiche.push(tg.key);
         mepDetails.push({ key: tg.key, noetigeMuendlich });
@@ -274,7 +313,7 @@ function berechneSchriftlichGesamt(teilgebietePunkte) {
     }
   }
 
-  return { gewichtet, bestanden, mepMoeglich, mepBereiche, mepDetails, bereiche };
+  return { gewichtet, gesamtAlles, bestanden, offen, mepMoeglich, mepBereiche, mepDetails, bereiche };
 }
 
 // Rechnet eine tatsächlich durchgeführte mündliche Ergänzungsprüfung (MEP) ein.
@@ -282,6 +321,7 @@ function berechneSchriftlichGesamt(teilgebietePunkte) {
 // teilgebietePunkte: { [key]: number } – die schriftlichen Bereichspunkte.
 // mepTeilgebiet:     Key des ergänzten Bereichs (oder null/undefined = keine MEP).
 // mepPunkte:         mündliche Punkte 0–100 (oder null = noch nicht bewertet).
+// fachgespraech:     Punkte des Fachgesprächs oder null (für das Gesamtergebnis).
 //
 // Der ergänzte Bereich wird nach §20 Abs. 3 im Verhältnis 2:1 (schriftlich :
 // mündlich) neu gewichtet; anschließend werden Gesamtwert und Bestehen mit
@@ -294,10 +334,12 @@ function berechneSchriftlichGesamt(teilgebietePunkte) {
 //   muendlich:       eingesetzter mündlicher Wert (null, wenn keine Bewertung)
 //   bereichNachMep:  neuer Bereichswert (2:1) bzw. der schriftliche, wenn keine MEP
 //   punkteNachMep:   { [key]: number } mit ersetztem Bereichswert
-//   gewichtet:       gewichtetes Gesamt nach MEP
+//   gewichtet:       gewichtetes schriftliches Gesamt nach MEP
+//   gesamtAlles:     Gesamtergebnis (5 Bereiche) nach MEP, null ohne Fachgespräch
 //   bestanden:       Bestehen nach MEP
+//   offen:           nach MEP entscheidet nur noch das fehlende Fachgespräch
 //   wirksam:         true, wenn eine MEP mit bewerteten Punkten eingerechnet wurde
-function berechneMep(teilgebietePunkte, mepTeilgebiet, mepPunkte) {
+function berechneMep(teilgebietePunkte, mepTeilgebiet, mepPunkte, fachgespraech) {
   const gueltigerBereich =
     mepTeilgebiet && TEILGEBIET_BY_KEY.has(mepTeilgebiet);
   const schriftlich = gueltigerBereich
@@ -313,7 +355,7 @@ function berechneMep(teilgebietePunkte, mepTeilgebiet, mepPunkte) {
   const punkteNachMep = { ...teilgebietePunkte };
   if (wirksam) punkteNachMep[mepTeilgebiet] = bereichNachMep;
 
-  const { gewichtet, bestanden } = pruefeBestehen(punkteNachMep);
+  const { gewichtet, gesamtAlles, bestanden, offen } = pruefeBestehen(punkteNachMep, fachgespraech);
 
   return {
     teilgebiet: gueltigerBereich ? mepTeilgebiet : null,
@@ -322,7 +364,9 @@ function berechneMep(teilgebietePunkte, mepTeilgebiet, mepPunkte) {
     bereichNachMep,
     punkteNachMep,
     gewichtet,
+    gesamtAlles,
     bestanden,
+    offen,
     wirksam,
   };
 }
@@ -352,4 +396,5 @@ module.exports = {
   berechneMep,
   nachMep,
   bestehensGruende,
+  pruefeBestehen,
 };

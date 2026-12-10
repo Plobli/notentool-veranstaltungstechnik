@@ -63,7 +63,7 @@
         <td><%- z.schriftlichOhnePunkte ? '<span class="wert-leer" title="Nicht berechenbar: schriftliche Punkte unbekannt">nicht berechenbar</span>' : zeigGesamt(z.gesamtAlles) %></td>
         <td>
           <% if (z.mep) { %>
-            <span class="<%= z.mep.bestanden ? 'ok' : 'error' %>"
+            <span class="<%= z.mep.bestanden ? 'ok' : (z.mep.offen ? '' : 'error') %>"
                   title="<%= z.mep.teilgebiet %>: <%= z.mep.schriftlich %> + mündl. <%= z.mep.muendlich %> → <%= z.mep.bereichNachMep %>">
               <%= z.mep.bereichNachMep %> (2:1)
             </span>

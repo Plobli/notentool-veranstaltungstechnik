@@ -55,12 +55,14 @@
     const status = root.querySelector('.mep-status');
     if (status) {
       status.classList.toggle('bestanden', data.wirksam && data.bestanden);
-      status.classList.toggle('durchgefallen', data.wirksam && !data.bestanden);
+      status.classList.toggle('offen', Boolean(data.wirksam && data.offen));
+      status.classList.toggle('durchgefallen', data.wirksam && !data.bestanden && !data.offen);
       const txt = status.querySelector('.mep-status-text');
       if (txt) {
         txt.textContent = !data.wirksam
           ? '–'
-          : data.bestanden ? 'bestanden' : 'nicht bestanden';
+          : data.bestanden ? 'bestanden'
+          : data.offen ? 'offen – Fachgespräch fehlt' : 'nicht bestanden';
       }
     }
   }

@@ -116,9 +116,9 @@
         </tr>
         <tr class="gesamt-status-zeile">
           <td colspan="3" class="feld-name">Gesamtergebnis nach MEp</td>
-          <td class="mep-status gesamt-status <%= mepInfo.wirksam ? (mepInfo.bestanden ? 'bestanden' : 'durchgefallen') : '' %>">
+          <td class="mep-status gesamt-status <%= mepInfo.wirksam ? (mepInfo.bestanden ? 'bestanden' : (mepInfo.offen ? 'offen' : 'durchgefallen')) : '' %>">
             <span class="mep-status-text">
-              <% if (!mepInfo.wirksam) { %>–<% } else { %><%= mepInfo.bestanden ? 'bestanden' : 'nicht bestanden' %><% } %>
+              <% if (!mepInfo.wirksam) { %>–<% } else { %><%= mepInfo.bestanden ? 'bestanden' : (mepInfo.offen ? 'offen – Fachgespräch fehlt' : 'nicht bestanden') %><% } %>
             </span>
           </td>
         </tr>

@@ -63,18 +63,24 @@
     if (g) {
       g.textContent = data.gesamt;
       statusKlassen(g, data.bestanden);
+      // Offen (Fachgespräch entscheidet): neutral statt rot.
+      g.classList.toggle('offen', Boolean(data.offen));
+      if (data.offen) g.classList.remove('durchgefallen');
     }
     const statusZelle = root.querySelector(
       `.gesamt-status[data-pruefling="${prueflingId}"]`
     );
     if (statusZelle) {
-      statusZelle.classList.remove('bestanden', 'durchgefallen', 'mep');
+      statusZelle.classList.remove('bestanden', 'durchgefallen', 'mep', 'offen');
       const textEl = statusZelle.querySelector('.gesamt-status-text');
       const mepEl = statusZelle.querySelector('.mep-hinweis');
       let statusText;
       if (data.bestanden) {
         statusText = 'bestanden';
         statusZelle.classList.add('bestanden');
+      } else if (data.offen) {
+        statusText = 'offen';
+        statusZelle.classList.add('offen');
       } else if (data.mepMoeglich) {
         statusText = 'nicht bestanden · MEp möglich';
         statusZelle.classList.add('mep');
@@ -84,7 +90,11 @@
       }
       if (textEl) textEl.textContent = statusText;
       else statusZelle.textContent = statusText;
-      if (mepEl) mepEl.textContent = data.mepMoeglich ? (data.mepText || '') : '';
+      if (mepEl) {
+        mepEl.textContent = data.offen
+          ? 'Gesamtergebnis hängt vom Fachgespräch ab'
+          : data.mepMoeglich ? (data.mepText || '') : '';
+      }
     }
   }
 
