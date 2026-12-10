@@ -3,7 +3,12 @@
 // Die Bewertung je Bereich (Kriterium) ist eine Liste von Protokoll-Zeilen nach
 // dem IHK-Protokollierbogen: jede Zeile hat ein Thema (Stichpunkte), eine
 // Begründung der Punktevergabe und einen Skalenwert (Entscheidungshilfe).
-// Gespeichert wird die Liste als JSON in fachgespraech_bewertung.protokoll.
+//
+// Hier stehen die reinen Funktionen dazu: Normalisierung, Bereichspunkte und
+// die JSON-Form der Liste. Gespeichert werden die Zeilen einzeln in einer
+// Tabelle (src/lib/protokoll-zeilen.js); die JSON-Form ist die frühere Ablage
+// in fachgespraech_bewertung.protokoll und dient nur noch als Spiegel
+// (Rückfalloption) und als Quelle der Migration.
 
 const { FACHGESPRAECH_SKALA_BY_KEY } = require('./fachgespraech-struktur');
 
@@ -73,6 +78,7 @@ function bereichPunkte(zeilen) {
 }
 
 module.exports = {
+  istLeer,
   normZeilenListe,
   ladeZeilenListe,
   serialisiereZeilen,

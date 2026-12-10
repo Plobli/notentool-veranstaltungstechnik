@@ -2,8 +2,9 @@
 //
 // Stellt je Prüfling eines Termins die Punkte in allen 5 Prüfungsbereichen
 // zusammen: 4 schriftliche Teilgebiete (aus schriftlich_punkt) + Fachgespräch
-// (aus fachgespraech_bewertung). Liefert außerdem die bestehende schriftliche
-// Gesamt-/MEP-/Bestehens-Info und das gewichtete 5-Bereiche-Gesamt.
+// (Protokoll-Zeilen und Overrides, siehe fachgespraech-daten.js). Liefert
+// außerdem die bestehende schriftliche Gesamt-/MEP-/Bestehens-Info und das
+// gewichtete 5-Bereiche-Gesamt.
 //
 // Ein Bereich ist `null`, wenn dafür KEINE Eingabe existiert (Anzeige "–");
 // in die Berechnungen geht er wie bisher als 0 ein.
@@ -24,7 +25,8 @@ const {
   mepBereicheIhk,
   mepStatus,
 } = require('./schriftlich-scoring');
-const { berechneFachgespraech, normOverride } = require('./fachgespraech-scoring');
+const { berechneFachgespraech } = require('./fachgespraech-scoring');
+const { ladeFachgespraechDaten } = require('./fachgespraech-daten');
 const { ladeZeilenListe, bereichPunkte } = require('./fachgespraech-protokoll');
 const { berechneGesamtAlles } = require('./gesamt-scoring');
 
@@ -78,27 +80,15 @@ function ladeSchriftlich(db, prueflingIds) {
 // das Fachgespräch durchgeführt ist (Gesamtpunkte > 0).
 function ladeFachgespraech(db, prueflingIds) {
   const byPruefling = new Map();
-  for (const id of prueflingIds) byPruefling.set(id, { zeilen: {}, override: {}, hat: false });
-  if (!prueflingIds.length) return byPruefling;
-  const rows = db
-    .prepare(
-      `SELECT * FROM fachgespraech_bewertung
-       WHERE pruefling_id IN (${prueflingIds.map(() => '?').join(',')})`
-    )
-    .all(...prueflingIds);
-  for (const row of rows) {
-    const eintrag = byPruefling.get(row.pruefling_id);
-    if (!eintrag) continue;
-    const zeilen = ladeZeilenListe(row.protokoll);
-    eintrag.zeilen[row.kriterium_key] = zeilen;
-    const override = normOverride(row.punkte);
-    eintrag.override[row.kriterium_key] = override;
-  }
-  // Ein Fachgespräch gilt erst als durchgeführt ("erfasst"), wenn es mehr als
-  // 0 Gesamtpunkte ergibt. 0 Punkte bedeutet: hat noch nicht stattgefunden
-  // (z. B. nur vorab notierte Themen). Sonst stünde es als "nicht bestanden" da.
-  for (const eintrag of byPruefling.values()) {
-    eintrag.hat = berechneFachgespraech(eintrag.zeilen, eintrag.override).gesamtpunkte > 0;
+  for (const [id, daten] of ladeFachgespraechDaten(db, prueflingIds)) {
+    // Ein Fachgespräch gilt erst als durchgeführt ("erfasst"), wenn es mehr als
+    // 0 Gesamtpunkte ergibt. 0 Punkte bedeutet: hat noch nicht stattgefunden
+    // (z. B. nur vorab notierte Themen). Sonst stünde es als "nicht bestanden" da.
+    byPruefling.set(id, {
+      zeilen: daten.zeilen,
+      override: daten.override,
+      hat: berechneFachgespraech(daten.zeilen, daten.override).gesamtpunkte > 0,
+    });
   }
   return byPruefling;
 }

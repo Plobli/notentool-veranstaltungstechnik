@@ -306,7 +306,7 @@ table.fg-tabelle {
   table-layout: fixed; width: 100%; min-width: 48rem;
   border: 1px solid var(--g-500); border-radius: var(--radius-md); overflow: hidden;
 }
-table.fg-tabelle col.fg-col-nr { width: 3rem; }
+table.fg-tabelle col.fg-col-nr { width: 4.75rem; }
 table.fg-tabelle col.fg-col-thema { width: 30%; }
 table.fg-tabelle col.fg-col-begruendung { width: auto; }
 table.fg-tabelle col.fg-col-skala { width: 11rem; }
@@ -316,11 +316,22 @@ table.fg-tabelle thead th { background: var(--g-200); text-align: left;
 table.fg-tabelle th.fg-th-nr, table.fg-tabelle td.fg-zeile-nr { text-align: center; }
 table.fg-tabelle td.fg-zeile-nr { vertical-align: top; color: var(--g-1000);
   display: flex; align-items: baseline; justify-content: center; gap: 0.3rem; padding-top: 10px; }
-/* Kleiner Löschen-Button je Protokoll-Zeile (dezent, deutlicher beim Hover). */
-.fg-zeile-del { border: none; background: transparent; cursor: pointer; padding: 0;
-  font-size: 0.75rem; line-height: 1; color: var(--g-700); }
+/* Kleine Knöpfe je Protokoll-Zeile: verschieben und löschen (dezent,
+   deutlicher beim Hover). Die Pfeile erscheinen erst, wenn die Zeile den Zeiger
+   oder den Fokus hat – auf Touch-Geräten sind sie immer sichtbar. */
+.fg-zeile-aktionen { display: inline-flex; align-items: baseline; gap: 0.15rem; }
+.fg-zeile-del, .fg-zeile-hoch, .fg-zeile-runter { border: none; background: transparent;
+  cursor: pointer; padding: 0 1px; line-height: 1; color: var(--g-700); }
+.fg-zeile-del { font-size: 0.75rem; margin-left: 0.15rem; }
+.fg-zeile-hoch, .fg-zeile-runter { font-size: 0.55rem; opacity: 0; }
+.fg-zeile:hover .fg-zeile-hoch, .fg-zeile:hover .fg-zeile-runter,
+.fg-zeile:focus-within .fg-zeile-hoch, .fg-zeile:focus-within .fg-zeile-runter { opacity: 1; }
+@media (hover: none) { .fg-zeile-hoch, .fg-zeile-runter { opacity: 1; } }
 .fg-zeile:hover .fg-zeile-del { color: var(--g-900); }
 .fg-zeile-del:hover { color: var(--red); }
+.fg-zeile-hoch:hover, .fg-zeile-runter:hover { color: var(--g-1200); }
+/* Erste Zeile kann nicht nach oben, letzte nicht nach unten. */
+.fg-zeile:first-child .fg-zeile-hoch, .fg-zeile:last-child .fg-zeile-runter { visibility: hidden; }
 
 /* Text-Zellen: Auto-Grow-Textfeld ohne Kasten-Optik, füllt die Zelle. */
 td.fg-zelle { padding: 0; vertical-align: top; }
@@ -369,6 +380,68 @@ table.fg-tabelle td.fg-bereich-punkte { text-align: right; white-space: nowrap; 
 .fg-bereich-punkte.fg-override .fg-ergebnis-label::after {
   content: " (manuell)"; font-size: 0.72rem; color: #b8620a;
 }
+
+/* --- Gleichzeitige Bearbeitung (protokoll-live.js) --- */
+
+/* Wer hat den Bogen offen? */
+.live-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  margin: 0 0 var(--space-3); font-size: 0.75rem; color: var(--g-1000); }
+.live-leiste[hidden] { display: none; }
+.live-praesenz { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.live-person { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px;
+  border: 1px solid var(--g-600); border-radius: 999px; color: var(--g-1100); font-weight: 500; }
+.live-person::before { content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--praesenz-farbe, var(--g-800)); }
+
+/* Feld, in dem gerade jemand anderes steht: farbiger Rahmen mit Namen. Nur
+   Anzeige – das Feld bleibt bedienbar. */
+.fg-tabelle td.fg-praesenz { position: relative;
+  box-shadow: inset 0 0 0 2px var(--praesenz-farbe, var(--blue)); }
+.fg-tabelle td.fg-praesenz::after { content: attr(data-praesenz); position: absolute;
+  top: -0.5rem; right: 6px; z-index: 2; padding: 0 6px; border-radius: 3px;
+  background: var(--praesenz-farbe, var(--blue)); color: #fff; font-size: 0.625rem;
+  font-weight: 600; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+
+/* Feld mit eigenen ungespeicherten Eingaben, das jemand anderes inzwischen
+   geändert hat. */
+.fg-tabelle td.fg-fremd { position: relative; box-shadow: inset 0 0 0 2px var(--amber); }
+.fg-tabelle td.fg-fremd::before { content: attr(data-fremd); position: absolute;
+  bottom: -0.5rem; right: 6px; z-index: 2; padding: 0 6px; border-radius: 3px;
+  background: var(--amber-light); border: 1px solid var(--amber); color: #8a5a00;
+  font-size: 0.625rem; font-weight: 600; line-height: 1.5; white-space: nowrap;
+  pointer-events: none; }
+/* Die Marken ragen über die Zellgrenze: die Tabelle darf sie nicht abschneiden. */
+table.fg-tabelle:has(.fg-praesenz, .fg-fremd) { overflow: visible; }
+
+/* Verbindungsstatus im Footer neben dem Auto-Save-Text. */
+.live-zustand { margin-right: var(--space-3); font-weight: 500; white-space: nowrap; }
+.live-zustand::before { content: ""; display: inline-block; width: 7px; height: 7px;
+  margin-right: 6px; border-radius: 50%; background: var(--g-700); vertical-align: 1px; }
+.live-zustand.live-an::before { background: var(--green); }
+.live-zustand.live-aus { color: #8a5a00; font-weight: 600; }
+.live-zustand.live-aus::before { background: var(--amber); }
+/* Ohne Verbindung rückt der Status ins Blickfeld (der Footer liegt sonst
+   unterhalb des Bogens). */
+footer #autosave-status:has(.live-aus) { position: fixed; left: 50%; bottom: var(--space-3);
+  transform: translateX(-50%); z-index: 900; max-width: calc(100vw - 2 * var(--space-4));
+  padding: 6px 16px; border: 1px solid var(--amber); border-radius: 999px;
+  background: var(--amber-light); box-shadow: var(--shadow-md); }
+
+/* Hinweise mit einem überschriebenen oder nicht gespeicherten Text (zum
+   Kopieren). Unten rechts, bis sie geschlossen werden. */
+.live-hinweise { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 950;
+  display: flex; flex-direction: column; gap: var(--space-2);
+  width: min(24rem, calc(100vw - 2 * var(--space-4))); max-height: 70vh; overflow-y: auto; }
+/* Ohne Verbindung steht unten der Status – die Hinweise rücken darüber. */
+body:has(.live-aus) .live-hinweise { bottom: 3.75rem; }
+.live-hinweis { padding: var(--space-3) var(--space-4); border: 1px solid var(--g-600);
+  border-left: 3px solid var(--amber); border-radius: var(--radius-md);
+  background: var(--g-100); box-shadow: var(--shadow-md); font-size: 0.8125rem; }
+.live-hinweis-text { margin: 0 0 var(--space-2); color: var(--g-1100); line-height: 1.45; }
+.live-hinweis-wert { margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3);
+  max-height: 9rem; overflow: auto; border-radius: var(--radius-sm); background: var(--g-300);
+  font: inherit; color: var(--g-1200); white-space: pre-wrap; overflow-wrap: anywhere; }
+.live-hinweis-aktionen { display: flex; gap: var(--space-2); justify-content: flex-end; }
 
 /* Gesamt-/Statuszeile: erbt fg-tabelle (gleiche Spaltenbreiten wie die
    Bereichstabellen). Ergebnis-/Statuswert steht in der letzten Spalte. */

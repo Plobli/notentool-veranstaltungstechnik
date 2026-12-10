@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 const { slugify, eindeutigerSlug } = require('./lib/slug');
+const { fachgespraechZeilen } = require('./lib/protokoll-zeilen');
 
 let dbInstance = null;
 
@@ -104,6 +105,18 @@ function migriere(db) {
     db.exec('ALTER TABLE mep_bewertung ADD COLUMN ihk_veranlasst INTEGER NOT NULL DEFAULT 0');
   }
 
+  // Versionszähler des manuellen Punkte-Overrides (für die gleichzeitige
+  // Bearbeitung des Fachgesprächsbogens). Alt-Zeilen starten bei 0.
+  const fgSpalten = db.prepare('PRAGMA table_info(fachgespraech_bewertung)').all().map((c) => c.name);
+  if (fgSpalten.length && !fgSpalten.includes('punkte_version')) {
+    db.exec('ALTER TABLE fachgespraech_bewertung ADD COLUMN punkte_version INTEGER NOT NULL DEFAULT 0');
+  }
+
+  // Protokoll-Zeilen: aus der alten JSON-Spalte in die Zeilentabelle
+  // übernehmen, wo beide voneinander abweichen (erster Start nach der
+  // Umstellung oder nach einem Zurückrollen). Die JSON-Spalte bleibt erhalten.
+  meldeUebernahme('Fachgespräch', fachgespraechZeilen.gleicheAb(db));
+
   // Partieller Unique-Index für den finalen Bogen: garantiert genau eine
   // finale Zeile je (Prüfling, Teilgebiet, Feld) trotz NULL-Semantik von UNIQUE,
   // und macht ON CONFLICT beim finalen Upsert nutzbar.
@@ -114,6 +127,17 @@ function migriere(db) {
   db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_schriftlich_pruefer
            ON schriftlich_punkt(pruefling_id, pruefer_id, teilgebiet, feld)
            WHERE pruefer_id IS NOT NULL`);
+}
+
+// Protokolliert, wenn beim Start Protokoll-Zeilen aus der alten JSON-Spalte
+// übernommen wurden – das soll nachvollziehbar sein (echte Prüfungsdaten).
+function meldeUebernahme(bogen, uebernommen) {
+  if (!uebernommen.length) return;
+  const zeilen = uebernommen.reduce((summe, u) => summe + u.nachher, 0);
+  console.log(
+    `Protokoll-Zeilen (${bogen}): ${uebernommen.length} Bereich(e) mit ${zeilen} Zeile(n) ` +
+      'aus der alten JSON-Spalte übernommen.'
+  );
 }
 
 function closeDb() {

@@ -31,10 +31,18 @@
   </section>
 <% } else { %>
 
-<div id="fg-form" data-pruefling="<%= pruefling.id %>" data-termin-slug="<%= termin.slug %>">
+<!-- Gleichzeitige Bearbeitung: wer den Bogen offen hat (füllt protokoll-live.js). -->
+<div class="live-leiste" id="live-leiste" hidden>
+  <span class="live-leiste-label">Auf diesem Bogen:</span>
+  <span class="live-praesenz" id="live-praesenz"></span>
+</div>
+
+<div id="fg-form"
+     data-live-url="/pruefung/<%= termin.slug %>/fachgespraech/<%= pruefling.id %>"
+     data-user-id="<%= user.id %>">
 
   <% kriterien.forEach(k => {
-       const zeilenListe = zeilen.get(k.key) || [];
+       const zeilenListe = zeilen[k.key] || [];
        const erg = ergebnis.kriterien.find(e => e.key === k.key); %>
     <section class="fg-bereich" data-kriterium="<%= k.key %>">
       <div class="fg-bereich-header">
@@ -64,24 +72,10 @@
             </tr>
           </thead>
           <tbody class="fg-zeilen">
+            <%# Leerer Bereich: eine noch nicht gespeicherte Zeile zum Lostippen. %>
             <% const anzuzeigen = zeilenListe.length ? zeilenListe : [{ thema: '', begruendung: '', skala: '' }]; %>
             <% anzuzeigen.forEach((z, i) => { %>
-              <tr class="fg-zeile" data-skala="<%= z.skala %>">
-                <td class="fg-zeile-nr">
-                  <span class="fg-nr"><%= i + 1 %></span>
-                  <button type="button" class="fg-zeile-del" title="Zeile löschen" aria-label="Zeile löschen">✕</button>
-                </td>
-                <td class="fg-zelle"><textarea class="fg-thema" rows="1"><%= z.thema %></textarea></td>
-                <td class="fg-zelle"><textarea class="fg-begruendung" rows="1"><%= z.begruendung %></textarea></td>
-                <td class="fg-skala-zelle">
-                  <div class="fg-skala-wahl" role="group" aria-label="Bewertung">
-                    <% skala.forEach(s => { %>
-                      <button type="button" class="fg-skala-btn" data-skala="<%= s.key %>"
-                        title="<%= s.label %> (<%= s.wert.toLocaleString('de-DE') %>)"><%= s.symbol %></button>
-                    <% }) %>
-                  </div>
-                </td>
-              </tr>
+              <%- include('../_protokoll-zeile', { z, nr: i + 1, skala }) %>
             <% }) %>
           </tbody>
           <tfoot>
@@ -89,7 +83,8 @@
               <td colspan="3"><button type="button" class="fg-zeile-add">+ Zeile</button></td>
               <td class="fg-bereich-punkte<%= erg && erg.override !== null ? ' fg-override' : '' %>"
                   data-kriterium="<%= k.key %>"
-                  data-errechnet="<%= erg ? erg.errechnet : 0 %>">
+                  data-errechnet="<%= erg ? erg.errechnet : 0 %>"
+                  data-override-version="<%= overrideVersion[k.key] %>">
                 <span class="fg-ergebnis-label">Ergebnis</span>
                 <span class="fg-ergebnis-wert" role="button" tabindex="0"
                       title="Zum Überschreiben klicken (leeren = errechnet)"><%= erg ? erg.punkte : 0 %></span>
@@ -132,5 +127,11 @@
   · Ergebnis = Summe × 10 / Anzahl bewerteter Zeilen (max. 100)
 </p>
 
+<%# Vorlage für neue Zeilen (eigene und die anderer Prüfer). %>
+<template id="fg-zeile-vorlage">
+  <%- include('../_protokoll-zeile', { z: { thema: '', begruendung: '', skala: '' }, nr: '', skala }) %>
+</template>
+
+<script src="/protokoll-live.js"></script>
 <script src="/fachgespraech-calc.js"></script>
 <% } %>

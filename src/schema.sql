@@ -104,17 +104,58 @@ CREATE TABLE IF NOT EXISTS schriftlich_config (
 );
 
 -- Fachgespräch-Bewertung. Kriterien sind fest im Code
--- (src/lib/fachgespraech-struktur.js); hier werden je Prüfling und Kriterium
--- der Protokolltext und die Punkte gespeichert.
+-- (src/lib/fachgespraech-struktur.js); hier steht je Prüfling und Kriterium der
+-- manuelle Punkte-Override. Die Protokoll-Zeilen selbst liegen in
+-- fachgespraech_zeile (siehe unten).
+--
+-- `protokoll` ist die alte Ablage der Zeilen (JSON-Liste). Die Spalte bleibt
+-- als Rückfalloption erhalten und wird bei jeder Änderung der Zeilen
+-- mitgeschrieben (Spiegel, siehe src/lib/protokoll-zeilen.js) – ein älterer
+-- Programmstand findet dort also immer den aktuellen Stand. Gelesen wird sie
+-- nur noch beim Start zum Abgleich.
 CREATE TABLE IF NOT EXISTS fachgespraech_bewertung (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   pruefling_id INTEGER NOT NULL REFERENCES pruefling(id) ON DELETE CASCADE,
   kriterium_key TEXT NOT NULL,       -- 'anforderungen' | 'planung' | 'energie' | 'ablaeufe' | 'unterlagen'
-  protokoll TEXT,
+  protokoll TEXT,                    -- Spiegel der Zeilen als JSON (Rückfalloption)
   punkte REAL,                       -- manueller Bereichspunkte-Override 0–100;
                                      -- NULL = aus Protokoll-Zeilen errechnen
+  punkte_version INTEGER NOT NULL DEFAULT 0,  -- zählt jede Änderung des Overrides
   UNIQUE(pruefling_id, kriterium_key)
 );
+
+-- Protokoll-Zeilen des Fachgesprächs: je Prüfling und Kriterium eine geordnete
+-- Liste von Zeilen (Thema, Begründung, Skalenwert). Jede Zeile hat eine stabile
+-- ID, damit mehrere Prüfer gleichzeitig am selben Bogen arbeiten können: jede
+-- Änderung betrifft genau ein Feld einer Zeile statt der ganzen Liste.
+--
+-- `version` zählt jede Änderung der Zeile. `thema_version`,
+-- `begruendung_version` und `skala_version` halten fest, bei welcher
+-- Zeilenversion das jeweilige Feld zuletzt geändert wurde. Daran erkennt der
+-- Server, ob jemand ein Feld überschreibt, dessen letzten Stand er noch nicht
+-- kannte – nur dann ist es ein Konflikt; verschiedene Felder derselben Zeile
+-- kollidieren nie.
+--
+-- Leere Zeilen (ohne Text und ohne Skalenwert) dürfen existieren: eine neue
+-- Zeile bekommt ihre ID mit dem ersten Tastendruck, und eine Zeile kann wieder
+-- geleert werden. In die Berechnung gehen nur Zeilen mit Skalenwert ein.
+CREATE TABLE IF NOT EXISTS fachgespraech_zeile (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,   -- AUTOINCREMENT: IDs werden nie neu vergeben
+  pruefling_id INTEGER NOT NULL REFERENCES pruefling(id) ON DELETE CASCADE,
+  kriterium_key TEXT NOT NULL,
+  position INTEGER NOT NULL,              -- Reihenfolge innerhalb des Kriteriums (1, 2, 3 …)
+  thema TEXT NOT NULL DEFAULT '',
+  begruendung TEXT NOT NULL DEFAULT '',
+  skala TEXT NOT NULL DEFAULT '',         -- Skala-Key ('pp' | 'p' | 'null' | 'm' | 'mm') oder ''
+  version INTEGER NOT NULL DEFAULT 1,
+  thema_version INTEGER NOT NULL DEFAULT 1,
+  begruendung_version INTEGER NOT NULL DEFAULT 1,
+  skala_version INTEGER NOT NULL DEFAULT 1,
+  geaendert_von INTEGER REFERENCES user(id) ON DELETE SET NULL,
+  geaendert_am TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_fachgespraech_zeile_bereich
+  ON fachgespraech_zeile(pruefling_id, kriterium_key, position, id);
 
 -- Mündliche Ergänzungsprüfung (§20 Abs. 3 VfAusbV). Auf Antrag des Prüflings
 -- kann GENAU EIN schriftlicher Prüfungsbereich (< ausreichend), in dem die MEP
